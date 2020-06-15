@@ -8,6 +8,9 @@ Table of Contents
   - [Network Compression](#network-compression)
     - [Freeze the network](#freeze-the-network)
     - [Calibration dataset and input function](#calibration-dataset-and-input-function)
+    - [Quantization](#quantization)
+    - [Output and evaluation](#output-and-evaluation)
+    - [Dump quantize simulation results](#dump-quantize-simulation-results)
 
 
 
@@ -90,13 +93,13 @@ def calib_input(iter):
   return {"placeholder_name": preprocessed_images}
 ```
 
-Calibration is commonly performed with 100 to 1000 images, but this images aren't preprocessed all together. Usually, at the quantization step you can select the number of iterations of caliration. This indicates how many times you run the `calib_input` function when quantizing a model. Often, the functions within the calibration function used to read and preprocess an image are contained in a loop in order to load more than one image at each iteration. The loop would be run as many times as indicated by a user defined variable known as the `calib_batch_size`, which is defined by the user in the `input_fn.py` function.
+Calibration is commonly performed with 100 to 1000 images. These images aren't preprocessed all together though. Usually, at the quantization step you can select the number of iterations of calibration. This indicates how many times you run the `calib_input` function when quantizing a model. Often, the functions within the calibration function used to read and preprocess an image are contained in a loop in order to load more than one image at each iteration. The loop would be run as many times as indicated by a user defined variable known as the `calib_batch_size`, which is defined by the user in the `input_fn.py` function.
 
 
 
-3. **Quantization**
+#### Quantization
 
-Now all the files have been prepared to perform quantization. In order to quantize the model, we are going to use the `decent_q.sh` script.
+The DNN model should be now ready to perform quantization on it. In order to quantize it, we are going to use the `decent_q.sh` script.
 
 ```
 decent_q quantize \
@@ -112,8 +115,8 @@ decent_q quantize \
 
 - The `input_frozen_graph` field has to be the output of the freeze operation.
 - The `input_nodes` and `output_nodes` fields have to be filled up with the output of the command previously shown when explaining the freeze function, `decent_q inspect`.
-- `input_shapes` field specifies the shape of the input nodes, which must be a four dimension shape for each node. The first dimension would be the batch size, which can be set to unknown `?`. By selecting this option, the batch size can be specified in the `input_fn.py` script as previously specified. The two numbers in the middle, `224x224`, indicates the pixel size of the input images, and the last number indicates the amount of layers of the input node. In the examples of section [Network Deployment of DNNDK host examples](#network-deployment-of-dnndk-host-examples), imaes were formated to RGB, therefore there is only 3 layers.
-- `input_fn` indicates a script that contains the preprocessing routine of the application, as the DPU model doesn't do this step. The preprocessing operations can be added to a python script `.py`, but when indicating the script in quantization, the extension at the quantize call should be `.calib_input`. Do not change the `.py` extension in the script though.
+- `input_shapes` field specifies the shape of the input nodes, which must be a four dimension shape for each node. The first dimension would be the batch size, which can be set to unknown `?`. By selecting this option, the batch size can be specified in the `input_fn.py` script as previously specified. The two numbers in the middle, `224x224`, indicate the pixel size of the input images, and the last number indicates the amount of layers of the input node. In the examples of section [Network Deployment of DNNDK host examples](inference-of-dnns-with-the-dnndk-package#network-deployment-of-dnndk-host-examples), images were formated to RGB, therefore there is only 3 layers.
+- `input_fn` indicates a script that contains the preprocessing routine of the application, as this step cannot be executed in the DPU IP estructure. The preprocessing operations can be added to a python script `.py`, but when indicating the script at the `quantize` tool, the extension at the quantize call should be `.calib_input`. Do not change the `.py` extension in the script though.
 
 These are the main fields that have to be covered in order to perfor the quantization operation. There is other optional fields. They are carefully explained at the [DNNDK User Guide, pages 57-59](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). We now mention some of the most important ones.
 
@@ -126,14 +129,14 @@ These are the main fields that have to be covered in order to perfor the quantiz
 
 
 
-4. **Output and evaluation**
+#### Output and evaluation
 
-Once the quantization is succesfull, two files are generated in the `output_dir`.
+Once quantization is succesfull, two files are generated in the `output_dir`.
 
 - `deploy_model.pb`. Quantized model to later use with the compilation tool.
 - `quantized_eval_model.pb`. Enables evaluation of the quantized model.
 
-Once quantization is done, an evaluation of the frozen and quantized model can be performed in order to compare the loss in accuracy. This same evaluation could be done in the case of pruning the model. To evaluate the model, we are going to use the python script provided by the DNNDK v3.1 package , which is now shown. In this case we display the script of the inception example, but the resnet50 example has the same evaluation script. This script could be used for any other tensorflow model.
+Once quantization is done, an evaluation of the frozen and quantized model can be performed in order to compare the loss in accuracy. This same evaluation could be done in the case of pruning the model. To evaluate the model, we are going to use the python script provided by the DNNDK v3.1 package, which is now shown. In this case we display the script of the inceptionv1 example, but the resnet50 example has the same evaluation script. This script could be used for any other tensorflow model.
 
 ```python
 """
@@ -257,11 +260,11 @@ def eval_input(iter, eval_image_dir, eval_image_list, class_num, eval_batch_size
   return {"input": images, "labels": labels}
 ```
 
-This function is defined in this script because in this script the functions crop and mean_image_subtraction are imported from the preprocessing script.
+These second script is used to perform the image preprocessing at the evaluation stage. The script shown belongs to the Inceptionv1 host example of the DNNDK v3.1 package.
 
 
 
-5. **Dump quantize simulation quantize results**
+#### Dump quantize simulation results
 
 Enables comparison of the results between CPU/GPU and the DPU. `Decent_q` supports the dump functionality using the previously created `quantize_eval_model.pb` model from quantization.
 
@@ -283,7 +286,7 @@ For each quantized node, results will be saved in “*...int8.bin*” and “*..
 
 --------------------------------------------------------------------------
 
-- **Network compilation**.
+### Network compilation
 
 The architecture of the Deep Neural Network Compiler (DNNC) compiler consists of a parser, an optimizer and a code-generator. The front-end parser is responsible for parsing the Caffe/TensorFlow model and generates an intermediate representation (IR) of the input model. The optimizer handles optimizations based on the IR, and the code generator maps the optimized IR to DPU instructions.
 
