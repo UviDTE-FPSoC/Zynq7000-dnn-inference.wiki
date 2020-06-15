@@ -2,14 +2,14 @@ This section is dedicated to port model-zoo repository pre-trained models to Zed
 
 Table of Contents
 -----------------
-- [TensorFlow Inception_v1](#tensoflow-inception_v1)
+- [TensorFlow Inceptionv1](#tensoflow-inceptionv1)
 - [TensorFlow Inception_v3](#tensoflow-inception_v3)
 - [TensorFlow Mobilenet_v1](#tensoflow-mobilenet_v1)
 - [TensorFlow Mobilenet_v2](#tensoflow-mobilenet_v2)
 
 
 
-TensorFlow Inception_v1
+TensorFlow Inceptionv1
 -----------------------
 The first step to create an application for the TensorFlow inception_v1 model is to donwload the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=tf_inceptionv1_imagenet_224_224_1.1.zip). The name of this model in the repository is `tf_inceptionv1_imagenet_224_224_3G_1.1`. This name indicates that the model uses the TensorFlow framework, `tf`, the name of the network itself, `inceptionv1`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `3G` and the version of Vitis-AI the network was trained for, `v1.1`.
 
