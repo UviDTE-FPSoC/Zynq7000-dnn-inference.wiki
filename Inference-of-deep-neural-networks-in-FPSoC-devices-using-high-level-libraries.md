@@ -6,4 +6,4 @@ Table of contents
 -----------------
 
 - [Prerequisites](prerequisites)
-- [Software Installation]()
+- [Software Installation](https://github.com/UviDTE-FPSoC/vitis-dnn/wiki/Software-Installation)
