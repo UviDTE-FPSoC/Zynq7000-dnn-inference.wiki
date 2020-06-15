@@ -5,10 +5,14 @@ Table of Contents
 
 - [Network Deployment of DNNDK host examples](#network-deployment-of-dnndk-host-examples)
   - [TensorFlow version of resnet_v1_50](#tensorflow-version-of-resnet_v1_50)
-    - [Prepare floating point frozen model and dataset](#prepare-floating-point-frozen-model-and-dataset)
-    - [Resnet50 Quantization](#resnet50-quantization)
-    - [Resnet50 Compilation](#resnet50-compilation)
+    - [Prepare floating point frozen model and dataset for resnet50 example](#prepare-floating-point-frozen-model-and-dataset-for-resnet50-example)
+    - [Resnet50 example Quantization](#resnet50-example-quantization)
+    - [Resnet50 example Compilation](#resnet50-example-compilation)
   - [TensorFlow version of inception_v1](#tensorflow-version-of-inception_v1)
+    - [Inceptionv1 example Quantization](#inceptionv1-example-quantization)
+    - [Inceptionv1 example Compilation](#inceptionv1-example-compilation)
+    - [Programming the inceptionv1 example application](#programming-the-inceptionv1-example-application)
+    - [Prepare floating point frozen model and dataset for inceptionv1 example](#prepare-floating-point-frozen-model-and-dataset-for-inceptionv1-example
 - [Model Zoo repository](#model-zoo-repository)
   - [TensorFlow Inception_v3](#tensoflow-inception_v3)
   - [TensorFlow Mobilenet_v1](#tensoflow-mobilenet_v1)
@@ -126,7 +130,7 @@ $ source activate decent
 $ sh freeze_graph.sh
 ```
 
-#### Prepare floating point frozen model and dataset
+#### Prepare floating point frozen model and dataset for resnet50 example
 
 The image pre-processing is not included in the `.pb` output of the frozen graph. The application is going to need this pre-processing though, therefore it is included in the `resnet_v1_50_input_fn.py` python script. This script crops the images to a `224x224` size and performs mean_image_substraction.
 
@@ -201,7 +205,7 @@ In this script you only need to modify the `calib_image_dir` and the `calib_imag
 
 --------------------------------------------------------------------
 
-#### Resnet50 Quantization
+#### Resnet50 example Quantization
 
 To run quantization, execute the `decent_q.sh` script with the decent conda environment activated.
 
@@ -257,7 +261,7 @@ The quantized model will be saved to the `quantize_results` folder, within the d
 
 --------------------------------------------------------------------
 
-#### Resnet50 Compilation
+#### Resnet50 example Compilation
 
 To compile the example for ZedBoard, execute the `dnnc_ZedBoard.sh` script:
 
@@ -377,7 +381,8 @@ The result files would be a .elf kernel, `resnet_v1_50_0`, to deploy in the DPU,
 ------------------------------------------------------------------------------
 
 ### TensorFlow version of inception_v1
-This section guides you through a whlole inference application creation for a `inception_v1` model in the TensorFlow framework. We will be using the already existing scripts in the `/<xilinx-dnndk-v3.1-download_directory/xilinx_dnndk_v3.1/host/models/TensoFlow/resnet_v1_50` directory. This example follows the steps of the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). The actual creation of each of the scripts needed will be explained with detail in section [Network Deployment of DNN pre trained model](#network-deployment-of-dnn-pre-trained-model).
+
+This section guides you through the steps to quantize, compile and create a simple application in C++ for a `inception_v1` model in the TensorFlow framework. We will be using the already existing scripts in the `/<xilinx-dnndk-v3.1-download_directory/xilinx_dnndk_v3.1/host/models/TensoFlow/resnet_v1_50` directory. This example follows the steps of the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). The actual creation of each of the scripts needed will be explained with detail in section [Network Deployment of DNN pre trained model](#network-deployment-of-dnn-pre-trained-model).
 
 This example's directory contains several scripts. First of all it has the pre-trained model of inception_v1 in the `float_graph` folder. The files within this folder are used by the `freeze_graph.sh` to generate the `.pb` file used as imput of the quantization tool. This file's content is now displayed.
 
@@ -458,7 +463,7 @@ Start Evaluation for 10 Batches...
 Accuracy: Top1: 0.6320000052452087, Top5: 0.8519999921321869
 ```
 
-- **Prepare floating-point frozen model and dataset**.
+#### Prepare floating point frozen model and dataset for inceptionv1 example
 
 The image pre-processing is not included in the `.pb` output of the frozen graph. The application is going to need this pre-processing, therefore it is included in the `inception_v1_input_fn.py` python script. This script crops the images to a `224x224` size and performs mean_substraction, but the user can define any preprocesing sequence they need.
 
@@ -544,7 +549,7 @@ def normalize(image):
 
 --------------------------------------------------------------------
 
-- **Quantization**.
+#### Inceptionv1 example Quantization
 
 To run quantization, execute the `decent_q.sh` script.
 
@@ -653,7 +658,7 @@ INFO: Dump results are saved in ./quantize_results.
 
 --------------------------------------------------------------------
 
-- **Compilation**.
+#### Inceptionv1 example Compilation
 
 To compile the example for ZedBoard, execute the `dnnc_ZedBoard.sh` script:
 
@@ -777,7 +782,7 @@ The compilation process outputs two kernels, one to deploy in the DPU, `inceptio
 
 --------------------------------------------------------------------
 
-- **Programming the application**.
+#### Programming the inceptionv1 example application
 
 This section is a guide to create an easy program to run the inception_v1 neural network, that was compiled in the host machine, in ZedBoard. The program is created in C/C++, as the DNNDK APIs have a better performance with this language rather than with Python. Äll the necesary functions needed to run the DPU for one image and establish its communication with the CPU will be explained. The actual code can be found at the end of this section. All the include libraries are indicated with the code.
 
@@ -865,4 +870,4 @@ Finally, to run inference of all the images in your images directory, create a l
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/Softmax_Ecuation.png)
 
-- Finally, create a function that shows you the top results of the cells
+- Finally, create a function that prints the top results of the cells, which is as easy as checking the highest softmax vector cells values and reading the same position label with the labels vector created with the `LoadWords()` function.
