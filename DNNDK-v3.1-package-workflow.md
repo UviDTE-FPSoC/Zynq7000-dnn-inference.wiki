@@ -1,4 +1,4 @@
-This section tends to explain how the creation of a custom application, similar to the ones showed in the previous sections, has to be created and configured in order to be able to be executed in the ZedBoard. All the necessary steps are going to be indicated for both Caffe and Tensorflow frameworks, following the [DNNDK v3.1 package User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). 
+This section tends to explain how a custom application has to be created and configured in order to be able to be executed in the ZedBoard using the DNNDK v3.1 package. All the necessary steps are going to be indicated for both Caffe and Tensorflow frameworks, following the [DNNDK v3.1 package User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). 
 
 Table of Contents
 -----------------
