@@ -1,6 +1,7 @@
 This guide is created to walk you through the installation process of all the required software needed to execute inference of deep neural networks using a ZedBoard FPSoC.
 
 The guide is divided in three main parts, which include the installation of the Vivado SDK and the configuration of a simple PetaLinux project that can be booted from the board with a SD card. It is important to note that the versions for PetaLinux and Vivado SDK should be the same. We will be working with version 2019.2 in this guide. The last part consists on the installation of the DNNDK v3.1 package both in the host machine and the ZedBoard.
+
 **In order to install the DNNDK package in ZedBoard, it is necesary to have completed the section [Petalinux project configuration to run Deep Neural Networks](petalinux-project-configuration-to-run-deep-neural-networks)**.
 
 Table of Contents
