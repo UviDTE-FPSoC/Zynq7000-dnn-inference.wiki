@@ -12,7 +12,7 @@ Table of Contents
     - [Inceptionv1 example Quantization](#inceptionv1-example-quantization)
     - [Inceptionv1 example Compilation](#inceptionv1-example-compilation)
     - [Programming the inceptionv1 example application](#programming-the-inceptionv1-example-application)
-    - [Prepare floating point frozen model and dataset for inceptionv1 example](#prepare-floating-point-frozen-model-and-dataset-for-inceptionv1-example
+    - [Prepare floating point frozen model and dataset for inceptionv1 example](#prepare-floating-point-frozen-model-and-dataset-for-inceptionv1-example)
 - [Model Zoo repository](#model-zoo-repository)
   - [TensorFlow Inception_v3](#tensoflow-inception_v3)
   - [TensorFlow Mobilenet_v1](#tensoflow-mobilenet_v1)
