@@ -13,4 +13,5 @@ Table of contents
 3. [FPSoC hardware description project](fpsoc-hardware-description-project)
 4. [PetaLinux project configuration to run Deep Neural Networks](petalinux-project-configuration-to-run-deep-neural-networks)
 5. [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow)
-6. [Inference of DNNs with the DNNDK package](inference-of-dnns-with-the-dnndk-package)
+6. [Inference of DNNs with the DNNDK package examples](inference-of-dnns-with-the-dnndk-package-examples)
+7. [Inference of AI Model Zoo DNNs with the DNNDK package ](inference-of-ai-model-dnns-with-the-dnndk-package)
