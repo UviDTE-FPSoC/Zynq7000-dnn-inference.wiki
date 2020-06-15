@@ -6,4 +6,3 @@ Table of contents
 -----------------
 
 - [Prerequisites](prerequisites)
-- [Install in Zedboard](zedboard)
