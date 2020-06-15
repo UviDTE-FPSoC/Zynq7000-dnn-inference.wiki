@@ -366,7 +366,7 @@ With this output we now know the name of the input and output boundary nodes of 
 #### Programming the application for tf_inceptionv1
 
 
-1. **Timer to measure DPU and CPU processing time**.
+**1. Timer to measure DPU and CPU processing time**.
 
 The timers of both Cortex-A9 processors are clocked at 1/2 the CPU frequency `CPU_3x2x`. Both processors have each one 32-bit timer, and they also share a 64-bit one.
 
