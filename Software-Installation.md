@@ -9,6 +9,7 @@ Table of Contents
    - [Xilinx Runtime XRT Installation](#xilinx-runtime-xrt-installation)
      - [Source XRT](#source-xrt)
    - [Embedded Platform Installation](#embedded-platform-installation)
+   - [Installation of Digilent Board Files](#installation-of-digilent-board-files)
 - [PetaLinux](#petalinux)
   - [Installation](#installation)
   - [Configuration](#configuration)
@@ -128,6 +129,23 @@ No embedded platform installation is made as there is no definition for the Zedb
 If any of the possible Embedded Platforms were to be istalled, the following environment variable setup would have to be done.
 
 > export PLATFORM_REPO_PATHS=<'path to platforms'>
+
+
+
+### Installation of Digilent Board Files
+In this section we will focus in the installation of the Digilent Board Files for version 2019.2. The guide provided by Diligent [here](https://reference.digilentinc.com/vivado/installing-vivado/v2019.2) is followed.
+
+Download the [archive](https://github.com/Digilent/vivado-boards/archive/master.zip?_ga=2.156349435.1935155676.1585674832-1676906505.1585674832) with the Vivado board files.
+
+Extract this file at any directory and enter the folder within this folder named `/new/board-files/`. Copy all the files that you find in this directory.
+
+Finally, go to the directory you have installed Vivado SDk at, enter the following folswe and copy the previous files to this folder:
+
+```
+cd <vivado_installation_directory>/Vivado/2019.2/data/boards/board_files/
+```
+
+Vivado has now access to diligent board files, in which ZedBoard is included.
 
 
 
