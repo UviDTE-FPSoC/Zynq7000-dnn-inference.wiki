@@ -4,17 +4,21 @@ Table of Contents
 -----------------
 - [Caffe workflow](#caffe-workflow)
 - [TensorFlow workflow](#tensorflow-workflow)
+  - [Download a pretrained model](#download-a-pretrained-model)
 
 
 
-#### Caffe workflow
+
+Caffe workflow
+--------------
 This subsection has not been completed as all the models that have been studied up to this point used the TensorFlow framework. The workflow though, is similar to the TensorFlow one explained in the next subsection. A more specific explanation can be found in the [DNNDK v3.1 package User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). 
 
 
-#### TensorFlow workflow
+TensorFlow workflow
+-------------------
 A TensorFlow model has a different working flow than a Caffe model. The whole process of creating a custom application with a pre-trained TensorFlow model is now explained.
 
-- **Download a pre-trained model**.
+### Download a pretrained model
 
 To download a pre-trained model you can use the model zoo repository [here](https://github.com/Xilinx/AI-Model-Zoo/tree/1387830ef9b846255245c1dc063e7c86ac71498e).
 
