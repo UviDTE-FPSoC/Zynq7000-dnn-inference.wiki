@@ -5,6 +5,5 @@ The guide is organized as follows. First, a step-by-step guide of how to install
 Table of contents
 -----------------
 
-[Prerequisites](prerequisites)
-
-[Install in Zedboard](zedboard)
+- [Prerequisites](prerequisites)
+- [Install in Zedboard](zedboard)
