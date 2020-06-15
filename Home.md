@@ -8,5 +8,6 @@ The guide is organized as follows. First, a step-by-step guide of how to install
 Table of contents
 -----------------
 
-- [Prerequisites](prerequisites)
-- [Software Installation](https://github.com/UviDTE-FPSoC/vitis-dnn/wiki/Software-Installation)
+1. [Prerequisites](prerequisites)
+2. [Software Installation](software-installation)
+3. [FPSoC hardware description project](fpsoc-hardware-description-project)
