@@ -1,4 +1,4 @@
-This page covers the execution deep neural network models using the DNNDK v3.1 package. The first section of the page reviews some of the examples the package has prepared to try out the DNNDK package tools, and the second one are custom build applications using models from the [AI Model-Zoo](https://github.com/Xilinx/AI-Model-Zoo/tree/7f3456b26724cc649960e3b6924488859eebe489) repository.
+This page covers the execution deep neural network models using the DNNDK v3.1 package. The section reviews some of the examples the package has prepared to try out the DNNDK package tools.
 
 Table of Contents
 -----------------
