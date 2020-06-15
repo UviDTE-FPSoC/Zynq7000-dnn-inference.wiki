@@ -6,7 +6,7 @@ Table of Contents
 - [TensorFlow workflow](#tensorflow-workflow)
   - [Download a pretrained model](#download-a-pretrained-model)
   - [Network Compression](#network-compression)
-    - [Freeze Graph](#freeze-graph)
+    - [Freeze the network](#freeze-the-network)
 
 
 
