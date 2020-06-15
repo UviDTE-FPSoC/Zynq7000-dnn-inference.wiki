@@ -1,9 +1,16 @@
-### Model Zoo repository
 This section is dedicated to port model-zoo repository pre-trained models to ZedBoard. The coverage of the section includes the optimization process, compilation and application creation. All the models donwloaded from this repository have already been frozen, therefore there is no need to use the DNNDK v3.1 package `freeze` tool. [Here](https://github.com/Xilinx/AI-Model-Zoo) there is a link to the Xilinx model-zoo repository, source of all the models used in this section.
 
+Table of Contents
+-----------------
+- [TensorFlow Inception_v1](#tensoflow-inception_v1)
+- [TensorFlow Inception_v3](#tensoflow-inception_v3)
+- [TensorFlow Mobilenet_v1](#tensoflow-mobilenet_v1)
+- [TensorFlow Mobilenet_v2](#tensoflow-mobilenet_v2)
 
 
-#### TensorFlow Inception_v1
+
+TensorFlow Inception_v1
+-----------------------
 The first step to create an application for the TensorFlow inception_v1 model is to donwload the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=tf_inceptionv1_imagenet_224_224_1.1.zip). The name of this model in the repository is `tf_inceptionv1_imagenet_224_224_3G_1.1`. This name indicates that the model uses the TensorFlow framework, `tf`, the name of the network itself, `inceptionv1`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `3G` and the version of Vitis-AI the network was trained for, `v1.1`.
 
 In this application the target device is a ZedBoard, therefore we are using the DNNDK v3.1 rather than Vitis-AI v1.1, which won't be a problem at all.
