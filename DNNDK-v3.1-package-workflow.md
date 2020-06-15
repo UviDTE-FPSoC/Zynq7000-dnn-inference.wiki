@@ -27,11 +27,13 @@ To download a pre-trained model you can use the [model zoo repository](https://g
 
 ### Network Compression
 
-Network compression consists in reducing the size of the DNN model in order to reduce the memory usage needed by the target device when executing inference. The main compression techniques are pruning and quantization, and to execute this techniques it is necessary to use the `DECENT_Q` conda environment that was created in the [Setting up the host](#setting-up-the-howst) section. In any case, previous to the execution of these techniques, it is necessary to prepare the model.
+Network compression consists in reducing the size of the DNN model in order to reduce the memory usage needed by the target device when executing inference. The main compression techniques are pruning and quantization, and to execute this techniques it is necessary to use the `DECENT_Q` conda environment that was created in the [Setting up the host](#setting-up-the-host) section. In any case, previous to the execution of these techniques, it is necessary to prepare the model.
+
+> NOTE: The pruning tool is not mentioned in this guide as it has a license requirement we had no access to.
 
 The `DECENT_Q` environment needs to create a series of files to be able to properly execute pruning and quantization. This files would be the `frozen_graph.pb`, the `calibration dataset` and the `Input_fn`.
 
-1. **Freeze the network.**
+#### Freeze the network
 
 The `frozen_graph.pb` is a file which contains the pre-trained DNN model but with all its variables converted to constant values. This file is created from the `.pb` file given by the pre-trained model, and a set of checkpoint files, `.ckpt`. In order to handle this conversion, TensorFlow provides a `freeze_graph.py` script which is installed with `DECENT_Q`. To use this tool, you can execute the following commands or copy them into a `.sh` file, in order to execute them all together.
 
