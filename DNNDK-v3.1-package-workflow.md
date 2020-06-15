@@ -7,6 +7,7 @@ Table of Contents
   - [Download a pretrained model](#download-a-pretrained-model)
   - [Network Compression](#network-compression)
     - [Freeze the network](#freeze-the-network)
+    - [Calibration dataset and input function](#calibration-dataset-and-input-function)
 
 
 
@@ -67,9 +68,9 @@ The output of this command would give you a name you can use to fill up the `inp
 
 
 
-2. **Calibration dataset and input function**
+#### Calibration dataset and input function
 
-The calibration dataset can be obtaind as explained at the end of section [Network Deployment of DNNDK host examples](#network-deployment-of-dnndk-host-examples).
+The calibration dataset can be obtaind as explained at the end of section [Network Deployment of DNNDK host examples](software-installation#network-deployment-of-dnndk-host-examples) at the [Software Installation](software-installation) page.
 
 The `input_fn` field of the quantization tool should take a `int` object as input, indicating the calibration step number, and should return a dict`(placeholder_name, numpy.Array)` object for each call, which is fed into the model's placeholder nodes when running inference. The shape of numpy.array should be consistent with the placeholders.
 The pseudo code example looks like below:
