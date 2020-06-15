@@ -603,6 +603,8 @@ There is a newer tool from Xilinx to work with Deep Neural Network inference on 
 
 This means that to work with ZedBoard the only option is using the latest release of the DNNDK, version 3.1. The installation of this tool and execution of the first examples is carried out following the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
 
+In order to install the DNNDK package in ZedBoard, it is necesary to have completed the section [Petalinux project configuration to run Deep Neural Networks](petalinux-project-configuration-to-run-deep-neural-networks).
+
 
 
 ### Download and Installation of the DNNDK
