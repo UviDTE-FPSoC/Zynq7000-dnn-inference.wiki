@@ -2,10 +2,10 @@ This section is dedicated to port model-zoo repository pre-trained models to Zed
 
 Table of Contents
 -----------------
-- [TensorFlow Inceptionv1](#tensoflow-inceptionv1)
-- [TensorFlow Inception_v3](#tensoflow-inception_v3)
-- [TensorFlow Mobilenet_v1](#tensoflow-mobilenet_v1)
-- [TensorFlow Mobilenet_v2](#tensoflow-mobilenet_v2)
+- [TensorFlow Inceptionv1](#tensorflow-inceptionv1)
+- [TensorFlow Inception_v3](#tensorflow-inception_v3)
+- [TensorFlow Mobilenet_v1](#tensorflow-mobilenet_v1)
+- [TensorFlow Mobilenet_v2](#tensorflow-mobilenet_v2)
 
 
 
