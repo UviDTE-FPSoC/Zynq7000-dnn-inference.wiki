@@ -1,3 +1,0 @@
-- Host machine (computer/laptop) with Ubuntu 18.04.2 installed. Version required for proper Vivado installation at the moment of writing this guide. You can update to 18.04 LTS once Vivado has been installed.
-- Vivado Design Suite v2019.2.
-- PetaLinux 2019.2. Make sure the Vivado Design Suite and PetaLinux are the same version.
