@@ -4,3 +4,5 @@ The guide is divided in two main parts, which includes the installation of the V
 
 Table of Contents
 -----------------
+- [Vivado SDK](vivado-sdk)
+- [PetaLinux](petalinux)
