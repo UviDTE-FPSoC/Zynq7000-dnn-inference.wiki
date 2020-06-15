@@ -11,3 +11,4 @@ Table of contents
 1. [Prerequisites](prerequisites)
 2. [Software Installation](software-installation)
 3. [FPSoC hardware description project](fpsoc-hardware-description-project)
+4. [PetaLinux project configuration to run Deep Neural Networks](petalinux-project-configuration-to-run-deep-neural-networks)
