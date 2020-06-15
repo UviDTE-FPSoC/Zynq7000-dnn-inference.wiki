@@ -4,12 +4,11 @@ This TRD has been created by Xilinx to use the DPU with the ZCU102 board, which 
 
 Table of Contents
 -----------------
-- [Hardware description project](#hardware-description-project)
-  - [Create a Vivado Design Suite Project](#create-a-vivado-design-suite-project)
-  - [Import DPU IP into the project](#import-dpu-ip-into-the-project)
-  - [Import and Interconnect all necessary IP blocks](#import-and-interconnect-all-necessary-ip-blocks)
-  - [Assign register address for the design](#assign-register-address-for-the-design)
-  - [Generate the bitstream](#generate-the-bitstream)
+- [Create a Vivado Design Suite Project](#create-a-vivado-design-suite-project)
+- [Import DPU IP into the project](#import-dpu-ip-into-the-project)
+- [Import and Interconnect all necessary IP blocks](#import-and-interconnect-all-necessary-ip-blocks)
+- [Assign register address for the design](#assign-register-address-for-the-design)
+- [Generate the bitstream](#generate-the-bitstream)
 
 
 
