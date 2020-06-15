@@ -8,7 +8,7 @@ Table of Contents
 
 
 #### Caffe workflow
-
+This subsection has not been completed as all the models that have been studied up to this point used the TensorFlow framework. The workflow though, is similar to the TensorFlow one explained in the next subsection. A more specific explanation can be found in the [DNNDK v3.1 package User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). 
 
 
 #### TensorFlow workflow
