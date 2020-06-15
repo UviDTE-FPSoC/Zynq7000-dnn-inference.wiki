@@ -25,7 +25,7 @@ To download a pre-trained model you can use the [model zoo repository](https://g
 
 --------------------------------------------------------------------------
 
-### Network compression
+### Network Compression
 
 Network compression consists in reducing the size of the DNN model in order to reduce the memory usage needed by the target device when executing inference. The main compression techniques are pruning and quantization, and to execute this techniques it is necessary to use the `DECENT_Q` conda environment that was created in the [Setting up the host](#setting-up-the-howst) section. In any case, previous to the execution of these techniques, it is necessary to prepare the model.
 
