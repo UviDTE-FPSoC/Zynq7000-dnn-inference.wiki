@@ -29,6 +29,11 @@ Table of Contents
     - [UART connection](#uart-connection)
     - [SSH connection](#ssh-connection)
     - [Copy a file to the board with SSH](#copy-a-file-to-the-board-with-ssh)
+- [Deep Neural Network Development Kit](#deep-neural-network-development-kit)
+  - [Download and Installation of the DNNDK](#download-and-installation-of-the-dnndk)
+    - [Setting up the host](#setting-up-the-host)
+    - [Setting up the ZedBoard](#setting-up-the-zedboard)
+    - [Execute examples](#execute-examples)
 
 Vivado SDK
 ----------
@@ -586,3 +591,228 @@ scp -r /media/arroas/HDD/MinhasCousas/EEI/Mestrado/2º_Curso/TFM/Zynq7000-exampl
 ```
 
 This command copies the file ip_address_assign.sh to the /home/root directory of the board.
+
+
+Deep Neural Network Development Kit
+-----------------------------------
+The Deep Neural Network Development Kit (DNNDK) is a full-stack deep learning SDK for the Deep-
+learning Processor Unit (DPU). It provides a unified solution for deep neural network inference
+applications by providing pruning, quantization, compilation, optimization, and run time support. The pruning tool can only be utilized with the use of a lincense.
+
+There is a newer tool from Xilinx to work with Deep Neural Network inference on edge devices, which is [Vitis-AI(https://github.com/Xilinx/Vitis-AI)]. The problem with this tool is that the run time support has only been compiled for devices that mount a processor with a armv8-A architecture, that can execute 64-bit instructions, while ZedBoard has a Z-7020 chip, which has a Cortex-9 processor that has an architecture armv7-A, and can only execute 32-bit instructions.
+
+This means that to work with ZedBoard the only option is using the latest release of the DNNDK, version 3.1. The installation of this tool and execution of the first examples is carried out following the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
+
+
+
+### Download and Installation of the DNNDK
+The latest version of the DNNDK can be downloaded [here](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge), under `Edge AI Tools`. To download the release that corresponds to the v1.6 documentation you can just click [here](https://login.xilinx.com/app/xilinxinc_f5awsprod_1/exknv8ms950lm0Ldh0x7/sso/saml). The download requires to log into you Xilinx account, but its totally free. Once the package is downloaded, we create the following directory and extract the package.
+
+```
+cd /home/arroas/Xilinx-AI_Tools
+
+tar xvzf xilinx_dnndk_v3.1_190809.tar.gz
+```
+
+
+
+#### Setting up the host
+The “host_x86” folder contains the Deep Compression Tool (DECENT) and Deep Neural Network
+Compiler (DNNC), the DDump and the DLet host tools, which allow neural networks to be optimized and accelerated on the DPU inference engine.
+
+This release of the DNNDK enables the use of deep neural network models both from `Caffe` and `TensorFlow` framework.
+
+The Caffe models need the installation of a series of dependent libraries.
+
+```
+sudo apt-get install -y --force-yes build-essential autoconf libtool libopenblas-dev libgflags-dev libgoogle-glog-dev libopencv-dev protobuf-compiler libleveldb-dev liblmdb-dev libhdf5-dev libsnappy-dev libboost-all-dev libssl-dev
+```
+
+Regarding TensorFlow, we create a conda environment to make sure it is not affected by future installations of TensorFlow packages. In this case, the TensorFlow version we are going to install is the CPU version with python 3.6, as we couldn't correctly create the environment fo the GPU version, which has faster execution time when running the decent tools.
+
+```
+$ cd /<dnndk_v3.1_extraction_directory>
+
+$ conda create -n decent pip python=3.6
+
+$ source activate decent
+
+(decent)$ pip install /home/arroas/Xilinx-AI_Tools/xilinx_dnndk_v3.1/host_x86/decent-tf/ubuntu18.04/tensorflow-1.12.0-cp36-cp36m-linux_x86_64.whl
+
+(decent)$ pip install numpy opencv-python sklearn scipy progressbar2
+```
+
+To check if the decent environment has been correctly created, run the following command.
+
+```
+(decent)$ decent_q --help
+```
+
+If the libraries and the conda environment have been added, install the DNNDK host tools.
+
+```
+cd /<dnndk_v3.1_extraction_directory>/host_x86
+
+sudo ./install.sh
+```
+
+Finally, mount the SD card as indicated [here](https://github.com/UviDTE-FPSoC/Zynq7000-examples/tree/master/SD-operating-system/PetaLinux/2019.2#boot-petalinux-image-on-hardware-with-an-sd-card), sections `Create SD card partitions`, `Configure PetaLinux to boot with SD card` and `Boot PetaLinux image on Hardware with SD card`.
+
+
+
+#### Setting up the ZedBoard
+
+It is necessary to copy the ZedBoard package into the board. In the board, create the folder `xilinx-dnndk-v3.1` under `/home/root/`:
+
+```
+# cd /home//root/
+
+mkdir xilinx-dnndk-v3.1
+```
+
+Execute the following commands with a SSH connection created with the ZedBoard. Check this [guide](https://github.com/UviDTE-FPSoC/Zynq7000-examples/tree/master/SD-operating-system/PetaLinux/2019.2#boot-petalinux-image-on-hardware-with-an-sd-card) to create this type of connection, in section `SSH conection`.
+
+
+```
+$ cd /<xilinx-dnndk-v3.1_directory>
+
+$ sudo scp -r ./ZedBoard root@192.168.0.21:~/xilinx-dnndk-v3.1
+```
+
+Sometimes I get this error before I'm able to copy the folder to the board.
+
+```
+$ sudo scp -r ./ZedBoard root@192.168.0.21:~/xilinx-dnndk-v3.1
+[sudo] password for arroas:
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
+Someone could be eavesdropping on you right now (man-in-the-middle attack)!
+It is also possible that a host key has just been changed.
+The fingerprint for the RSA key sent by the remote host is
+SHA256:NXknQw8Sg71ieM+vdgvNB0o8PyVa9bwcBdwYIME8LFA.
+Please contact your system administrator.
+Add correct host key in /root/.ssh/known_hosts to get rid of this message.
+Offending RSA key in /root/.ssh/known_hosts:1
+  remove with:
+  ssh-keygen -f "/root/.ssh/known_hosts" -R "192.168.0.21"
+RSA host key for 192.168.0.21 has changed and you have requested strict checking.
+Host key verification failed.
+lost connection
+```
+
+To solve it, run the following command.
+
+```
+$ sudo ssh-keygen -f "/root/.ssh/known_hosts" -R "192.168.0.21"
+```
+
+
+Once the folder has been copied to de board, you are ready to install the package. This package installs DPU drivers, the DNNDK package and some python libs. The DPU and DNNDK have already been installed though. Therefore, the DPU drivers installation should not be re-performed. A different story happnes with the DNNDK, as the installation done in the PetaLinux project doesn't create the `include` folder needed to compile applications in the ZedBoard. To solve this issue, run the `install.sh` script, deleting all the code related with the DPU driver's installation.
+
+```
+# cd ~/xilinx-dnndk-v3.1/ZedBoard/
+
+# ./install.sh
+```
+
+This is the code you should delete:
+
+```
+echo "Install DPU Driver ..."
+
+mkdir -p /lib/modules/$(uname -r)/extra/ || install_fail
+touch /lib/modules/$(uname -r)/modules.order
+touch /lib/modules/$(uname -r)/modules.builtin
+cp pkgs/driver/dpu.ko /lib/modules/$(uname -r)/extra/ || install_fail
+
+depmod -a
+rst="$(lsmod | grep dpu 2>&1)"
+if [ -n "$rst" ] ; then
+    rmmod dpu
+    [ $? != 0 ] && install_fail
+fi
+modprobe dpu
+[ $? != 0 ] && install_fail
+
+if ! grep -Fxq "dpu" /etc/modules ; then
+    sh -c 'echo "dpu" >> /etc/modules' ;
+    [ $? != 0 ] && install_fail
+fi
+
+chmod og+rw /sys/module/dpu/parameters/cache || install_fail
+chmod og+rw /sys/module/dpu/parameters/coremask || install_fail
+chmod og+rw /sys/module/dpu/parameters/debuglevel || install_fail
+chmod og+rw /sys/module/dpu/parameters/extension || install_fail
+chmod og+rw /sys/module/dpu/parameters/mode || install_fail
+chmod og+rw /sys/module/dpu/parameters/profiler || install_fail
+chmod og+rw /sys/module/dpu/parameters/timeout || install_fail
+chmod og+rw /sys/module/dpu/parameters/accipmask || install_fail
+```
+
+> NOTE: During the installation of the package, it is necesary that the file `opencv.pc` is located in the RootFS `/usr/lib/pkgconfig/` folder. The only configuration that seems to generate this file at this location is adding the opencv package to the RootFS file system with the command `petalinux-config -c rootfs` at the `> Filesystem > libs > opencv`. The addition of the needed libraries is better explained in section [Add libraries to RootFS](#add-libraries-to-rootfs).
+
+An alternative to using the PetaLinux configuration indicated in this guide is to directly use the `.img` file for ZedBoard that can be downloaded at the [AI Developer](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge) site. To install this image, boot it to the SD card using a program such as Etcher, as explained in page 17 of the [DNNDK v3.1 documentation](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf), and execute the `install.sh` script without erasing the DPU driver installation part. With this configuration you won't be able to execute the tf_mobilenet networks. The reason is that this PetaLinux image has a DPU configuration that doesn't enable to execute the `depthWiseConv` layer.
+
+
+
+
+#### Execute examples
+After installing the DNNDK ZedBoard package in the board, there is several examples ready to be executed. This way you can see if everything is working properly.
+
+- **Resnet50**: The resnet50 example has been created in C++. In the directory `# ~/xilinx-dnndk-v3.1/ZedBoard/samples/resnet50` there is two folders and a *Makefile*. The makefile is neccesary to create the executable of the model, which is going to have the same name as the model. The *Makefile* is executed with the `make` command. In the `model` folder, there is the DPU model of the used DNN. This file can be created with the DNNDK libraries that can be used in the host machine. In the folder `src`, there is the C++ code for the processor that actually manages the DPU and processor kernels, loads the images, and executes the application. Here is where it is possible to implement in the ZedBoard CPU the execution of DNN layers the DPU has no support for, such as the `softmask` layer.
+
+In order to run this example, execute this lines in a linux console of your host machine connected to the board through ssh. There is a guide on how to stablish this type of conection [here](https://github.com/UviDTE-FPSoC/Zynq7000-examples/tree/master/SD-operating-system/PetaLinux/2019.2#configure-ip-to-connect-to-the-board), in section **SHH connection**.
+
+Once the connection has been established, run the following commands in the board through this connection.
+
+```
+# cd ~/xilinx-dnndk-v3.1/ZedBoard/samples/resnet50/
+
+# make
+
+# ./resnet50
+```
+
+The result printed in your screen should be similar to this one.
+
+```
+Load image : PIC_001.jpg
+
+Run DPU Task for ResNet50 ...
+  DPU Task Execution time: 100915us
+  DPU Task Performance: 76.4009GOPS
+top[0] prob = 0.759646  name = Border collie
+top[1] prob = 0.169500  name = collie
+top[2] prob = 0.008439  name = Irish wolfhound
+top[3] prob = 0.008439  name = borzoi, Russian wolfhound
+top[4] prob = 0.006572  name = Saint Bernard, St Bernard
+```
+
+The input image in this case whas the following.
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/PIC_001.jpg)
+
+----------------------------------------------------------------------
+
+
+
+- **inception_v1_mt**: This other example has been created with python. The file `inception_v1_mt` contains the code for the processor of the board, that, similarly to the last example, manages the DPU and processor kernels, loads the images, and executes the application.
+
+To run this example, execute the following comand, indicating the number of threads you want to be used. Depending on the board, the most efficient number of threads can differ.
+
+```
+# cd ~/xilinx-dnndk-v3.1/ZedBoard/samples/inception_v1_mt/
+
+# ./inception_v1_mt.py 1
+```
+
+The printed result should be the following for one thread:
+
+```
+Loading  PIC_001.jpg
+Input thread number is: 1
+17.65 FPS
+```
