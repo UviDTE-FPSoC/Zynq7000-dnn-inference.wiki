@@ -133,7 +133,7 @@ If any of the possible Embedded Platforms were to be istalled, the following env
 
 
 ### Installation of Digilent Board Files
-In this section we will focus in the installation of the Digilent Board Files for version 2019.2. The guide provided by Diligent [here](https://reference.digilentinc.com/vivado/installing-vivado/v2019.2) is followed.
+In this section we will focus in the installation of the Digilent Board Files for Vivado's version 2019.2. The guide provided by Diligent [here](https://reference.digilentinc.com/vivado/installing-vivado/v2019.2) is followed.
 
 Download the [archive](https://github.com/Digilent/vivado-boards/archive/master.zip?_ga=2.156349435.1935155676.1585674832-1676906505.1585674832) with the Vivado board files.
 
