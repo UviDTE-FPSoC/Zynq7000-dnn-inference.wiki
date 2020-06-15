@@ -1,23 +1,42 @@
 This section is dedicated to port model-zoo repository pre-trained models to ZedBoard. The coverage of the section includes the optimization process, compilation and application creation. All the models donwloaded from this repository have already been frozen, therefore there is no need to use the DNNDK v3.1 package `freeze` tool. [Here](https://github.com/Xilinx/AI-Model-Zoo) there is a link to the Xilinx model-zoo repository, source of all the models used in this section.
 
+As a quick reminder, all models in this page are quantized to 8-bit integers, as the DPU IP block where the DNN are executed on the ZedBoard uses 8-bit signed integers to represent its variables. Moreover, the image pre-processing established for each of the models is indicated in the README.md file included in the archives downloaded from the [AI Model-Zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/7f3456b26724cc649960e3b6924488859eebe489). The calibration and evaluation of all the models is done with images from the ImageNet validation dataset [LSVRC2012](http://academictorrents.com/collection/imagenet-2012).
+
 Table of Contents
 -----------------
-- [TensorFlow Inceptionv1](#tensorflow-inceptionv1)
-- [TensorFlow Inception_v3](#tensorflow-inception_v3)
-- [TensorFlow Mobilenet_v1](#tensorflow-mobilenet_v1)
-- [TensorFlow Mobilenet_v2](#tensorflow-mobilenet_v2)
+- [Caffe DNN models](#caffe-dnn-models)
+- [TensorFlow DNN models](#tensorflow-dnn-models)
+  - [tf_Inceptionv1](#tf-inceptionv1)
+    - [Quantization tf_Inceptionv1](#quantization-tf_inceptionv1)
+  - [tf_Inceptionv3](#tf-inceptionv3)
+  - [tf_Mobilenetv1](#tf-mobilenetv1)
+  - [tf_Mobilenetv2](#tf-mobilenetv2)
 
 
 
-TensorFlow Inceptionv1
------------------------
-The first step to create an application for the TensorFlow inception_v1 model is to donwload the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=tf_inceptionv1_imagenet_224_224_1.1.zip). The name of this model in the repository is `tf_inceptionv1_imagenet_224_224_3G_1.1`. This name indicates that the model uses the TensorFlow framework, `tf`, the name of the network itself, `inceptionv1`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `3G` and the version of Vitis-AI the network was trained for, `v1.1`.
+Caffe DNN models
+----------------
+No Caffe models have been tried out up to this point.
 
-In this application the target device is a ZedBoard, therefore we are using the DNNDK v3.1 rather than Vitis-AI v1.1, which won't be a problem at all.
+
+
+
+
+TensorFlow DNN models
+---------------------
+This section gives a walkthrough some of the state of the art neural networks with the TensorFlow framework.
+
+
+
+### tf_Inceptionv1
+
+The first step to create an application for the TensorFlow inceptionv1 model is to download the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=tf_inceptionv1_imagenet_224_224_1.1.zip). The name of this model in the repository is `tf_inceptionv1_imagenet_224_224_3G_1.1`. This name indicates that the model uses the TensorFlow framework, `tf`, the name of the network itself, `inceptionv1`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `3G` and the version of Vitis-AI the network was trained for, `v1.1`.
+
+In this application the target device is a ZedBoard, therefore we are using the DNNDK v3.1 rather than Vitis-AI v1.1, which won't be a problem at all. (Vitis-AI v1.1 is the last Xilinx release for AI inference, but isn't compatible with arm32 processors). It is important to use this same exact pre-processing in the quantization and evaluation parts, as its the pre-processing implemented when training the DNNs. If you use a different pre-processing, the accuracy of your results will most likely drop.
 
 -----------------------------------------------------------------------------
 
-**Quantization**.
+#### Quantization tf_Inceptionv1
 
 The quantization of the model requires two main steps. First of all, the pre-processing of the calibration images, due to the fact that they are not pre-processed in the frozen graph. To do this task, we create two python scripts, one with the operations that are going to take place, and another one with the definition of the functions.
 
@@ -35,10 +54,11 @@ def calib_input(iter):
   for index in range(0, calib_batch_size):
     curline = line[iter * calib_batch_size + index]
     calib_image_name = curline.strip()
-    source = cv2.imread(calib_image_dir + calib_image_name)
-    image = cv2.resize(source, (224, 224))
+    image = cv2.imread(calib_image_dir + calib_image_name)
     image = mean_image_subtraction(image)
-    image = cv2.normalize(image, image, 0, 1, cv2.NORM_MINMAX, cv2.CV_32FC3)
+    image = central_crop(image, 0.875)
+    image = cv2.resize(image, (224, 224))
+    image = normalize(image)
     images.append(image)
   return {"input": images}
 ```
@@ -52,12 +72,27 @@ def mean_image_subtraction(image):
   image = cv2.merge([R, G, B])
   return image
 
+def central_crop(image, scale=1.0):
+  center_y = image.shape[0] / 2
+  center_x = image.shape[1] / 2
+  width_scaled = image.shape[1]*scale
+  height_scaled = image.shape[0]*scale
+
+  left_x = center_x - width_scaled / 2
+  right_x = center_x + width_scaled / 2
+  top_y = center_y - height_scaled / 2
+  bottom_y = center_y + height_scaled / 2
+
+  return image[int(top_y):int(bottom_y), int(left_x):int(right_x)]
+
 def normalize(image):
   image=image/255.0
+  image=image-0.5
+  image=image*2
   return image
 ```
 
-For this pre-processing task the images are going to be resized with the `cv2.resize` function from `OpenCV`. This operation makes sure all input images are `224x224` pixels. After this operation, mean substraction and normalization is applied to convert the images to `RGB` format and to make sure all the image layer values are in the 0 to 1 range.
+The pre-processing of the images is indicated in the README.md file of the model. For tf_inceptionv1, the images are going to be crop from the central region to an 87.5% of the image  and resized with the `cv2.resize` function from `OpenCV`. This operation makes sure all input images are `224x224` pixels. Afterwards, bgr2rgb function is implemented, as the images are loaded in the BGR format by OpenCV. The last step is to apply normalization is applied to convert the images to `RGB` format and to make sure all the image layer values are in the -1 to 1 range.
 
 Once the pre-processing script is ready, a quantization script is going to be created, `decent_q.sh`. It is important to make sure the input and ouput node names are correctly indicated. To check these names, enter the inception_v4 directory downloaded from the model-zoo repository, enter the float folder and execute the following command.
 
@@ -67,7 +102,7 @@ cd float
 decent_q inspect --input_frozen_graph inception_v1_inference.pb
 ```
 
-One possibility for both the input and the output node is found.
+One posibility for both the input and the output node is found.
 
 ```
 Op types used: 297 Const, 231 Identity, 58 Conv2D, 57 FusedBatchNorm, 57 Relu, 13 MaxPool, 9 ConcatV2, 2 Reshape, 1 AvgPool, 1 BiasAdd, 1 Placeholder, 1 Shape, 1 Softmax, 1 Squeeze
@@ -107,7 +142,7 @@ INFO: Output:
   deploy_model: ./quantize_results/deploy_model.pb
 ```
 
-Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from section [TensorFlow model](#tensorflow-model), subsection 4, Output and Evaluation. Now, add to the beggining of your `inception_v1_input_fn.py` the following code needed for the evaluation.
+Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from subsection [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) at page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Now, add to the beggining of your `inception_v1_input_fn.py` the following code needed for the evaluation.
 
 ```python
 from inception_v3_preprocessing import *
@@ -120,9 +155,11 @@ def eval_input(iter, eval_image_dir, eval_image_list, class_num, eval_batch_size
     curline = line[iter * eval_batch_size + index]
     [image_name, label_id] = curline.split(' ')
     image = cv2.imread(eval_image_dir + image_name)
-    image = cv2.resize(image, (224, 224))
     image = mean_image_subtraction(image)
-    image = cv2.normalize(image, image, 0, 1, cv2.NORM_MINMAX, cv2.CV_32FC3)
+    image = central_crop(image, 0.875)
+    image = cv2.resize(image, (224, 224))
+    #image = cv2.normalize(image, image, 0, 1, cv2.NORM_MINMAX, cv2.CV_32FC3)
+    image = normalize(image)
     images.append(image)
     labels.append(int(label_id) + 1)
   lb = preprocessing.LabelBinarizer()
@@ -135,7 +172,7 @@ def eval_input(iter, eval_image_dir, eval_image_list, class_num, eval_batch_size
 
 ```
 
-You are now ready to call the evaluation of the frozen graph with the following script.
+This step includes the same image pre-processing used for quantization to the images used for evaluation. You are now ready to call the evaluation of the frozen graph with the following script. The evaluation is performed with 2500 images from the ImageNet2012 validation dataset.
 
 ```
 #!/bin/sh
@@ -148,7 +185,7 @@ IMAGE_LIST=/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Ima
 
 # Please set your batch size settings here, #IMAGES = VAL_BATCHES * BATCH_SIZE
 # Commonly there are 5w image in total for imagenet validation dataset
-EVAL_BATCHES=10		#1000
+EVAL_BATCHES=50	    #1000
 BATCH_SIZE=50
 
 python inception_v1_eval.py \
@@ -183,7 +220,7 @@ IMAGE_LIST=/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Ima
 
 # Please set your batch size settings here, #IMAGES = VAL_BATCHES * BATCH_SIZE
 # Commonly there are 5w image in total for imagenet validation dataset
-EVAL_BATCHES=10		#1000
+EVAL_BATCHES=50		#1000
 BATCH_SIZE=50
 
 python inception_v1_eval.py \
