@@ -14,6 +14,9 @@ Table of Contents
     - [ZYNQ7 Processing System](#zynq7-processing-system)
     - [Deep Learning Processing Unit](#deep-learning-processing-unit)
     - [Clock Wizard](#clock-wizard)
+    - [Clock Resets](#clock-resets)
+    - [AXI Interconnect](#axi-interconnect)
+    - [Block Design Interconnections](#block-design-interconnections)
 - [Assign register address for the design](#assign-register-address-for-the-design)
 - [Generate the bitstream](#generate-the-bitstream)
 
@@ -99,7 +102,7 @@ The preset sets up several signals that will be needed later on in the DPU confi
 
 > `FCLK_RESET0_N`. Reset signal of the generated FCLK_CLK0 clock signal. It is generated automatically when enabling the previous signal.
 
-> `M_AXI_GP0`. The PS communicates with the Programmable Logic (PL) through a 32-bit instruction to the DPU in order to control the configuration registers of the IP block. With this port, the PS works as the master and the PL, where the DPU is implemented works as slave.
+> `M_AXI_GP0`. The PS communicates with the Programmable Logic (PL) through the 32-bit General Purpose AXI interface to the DPU in order to control the configuration registers of the IP block.
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/M_AXI_GP0.png)
 
@@ -109,13 +112,13 @@ The preset sets up several signals that will be needed later on in the DPU confi
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/Interrupt_PS.png)
 
-> `S_AXI_HPx`. It is necessary to add three AXI slave interfaces in order to communicate data and instructions with the DPU. The picture shows how to set up three of the four available ports. The data communicating ports have to be 64 bits, and the instruction port can be 32 bits. Boards with 128-bit support for the AXI interface should use this option as the DPU data ports can work with 64 or 128 bits of width. Once these three ports have been added, two signals for each of the ports are created as well.
+> `S_AXI_HPx`. It is necessary to add three High Performance AXI interfaces to the processor in order to communicate data and instructions with the DPU. The picture shows how to set up three of the four available ports. The data communicating ports have to be 64 bits, and the instruction port can be 32 bits. Boards with 128-bit support for the AXI interface should use this option as the DPU data ports can work with 64 or 128 bits of width. Once these three ports have been added, two signals for each of the ports are created as well.
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/S_AXI_HPx_32_PS.png)
 
 > `S_AXI_HPx_FIFO_CTRL`. Signal that is not going to be used.
 
-> `S_AXI_HPx_ACLK`. Frequency signal at which the DPU is going to exchange instructions and data with the PS.
+> `S_AXI_HPx_ACLK`. Frequency signal at which the DPU is going to exchange instructions and data with the PS. Has to be connected to the same rate as the data controller clock of the DPU.
 
 
 
@@ -131,7 +134,7 @@ The DPU fetches instructions from the off-chip memory to control the operation o
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/DPU_DSPusage.png)
 
-The DPU block implements the double data rate (DRR) technique, thus the computational clock can have twice the frequency of the data controller clock, speeding up the execution of the neural network layers. This block configuration enables architectures that use higher or lower PL resources such as DSP slices or block RAM. Hence, the versatility of the device is increased depending on the size of the CNN an application is created for, enabling the sacrifice of execution time performance in favor of flexibility to implement other tasks or viceversa. Each DPU architecture can also implement up to 3 cores, increasing even more the amount of resources it needs, which might be key when accelerating large CNNs.
+The DPU block implements the double data rate (DRR) technique, thus the computational clock can have twice the frequency of the data controller clock, speeding up the execution of the neural network layers. This block configuration enables architectures that use higher or lower PL resources such as [digital signal proccesing slices](https://www.xilinx.com/support/documentation/user_guides/ug479_7Series_DSP48E1.pdf) (DSP) or block RAM. Hence, the versatility of the device is increased depending on the size of the CNN an application is created for, enabling the sacrifice of execution time performance in favor of flexibility to implement other tasks or viceversa. Each DPU architecture can also implement up to 3 cores, increasing even more the amount of resources it needs, which might be key when accelerating large CNNs.
 The DPU’s layer operation features are:
 
 1. Convolution and deconvolution
@@ -169,10 +172,37 @@ Next figure displays a summary of the features implemented in this project for t
 
 ### Clock Wizard
 
-The clock wizard helps creating the circuit for the output clock frequencies needed in the design. 
+The [clock wizard](https://china.xilinx.com/support/documentation/ip_documentation/clk_wiz/v6_0/pg065-clk-wiz.pdf) helps creating the circuit for the DPU clock frequencies needed in the design. The established DPU configuration works with three diferent clock rates.
 
-- **Concat**. This block enables concatenation of different width signals into one bus.
-- **AXI Interconnect**.
+- **Register Clock**: this clock is used to for the DPU register configuration before a DPU task is executed. Its rate can usually be lower than that of the other clocks. Xilinx recommends to set it to 100 MHz.
+
+- **Data Controller Clock**: with this clock it is possible to control the data transfer between a external memory and the DPU. This is the clock used to send the input data of the DNN that is being executed to the DPU, as well as retrieving the DNN's last layer execution results from the DPU. Depending on the target device the DPU is deployed on, this frequency rate can be different. ZCU102 board can work with a rate up to 325 MHz at least, while a optimal frequency for ZedBoard is 90 MHz.
+
+- **Computational clock**: rate at which the DSP blocks are controlled in order to execute the DNN layers of the models. This rate has to be twice as high as the data controller one, due to the use of the DDR technique in the DPU. Its frequecy is therefore established to 180 MHz.
+
+![alt text]()
+
+
+
+### Clock Resets
+
+Each clock rate generated for the DPU needs its own reset, which must be synchronous to the clock it belongs to. Lack of synchronism can create malfunctions in the DPU block. It is recommended to implement the three resets using one [Processor System Reset IP block](https://www.xilinx.com/support/documentation/ip_documentation/proc_sys_reset/v5_0/pg164-proc-sys-reset.pdf) for each.
+
+
+
+### AXI Interconnect
+
+The [AXI Interconnect IP block](https://japan.xilinx.com/support/documentation/ip_documentation/axi_interconnect/v2_1/pg059-axi-interconnect.pdf) core allows any mixture of AXI master and slave devices to be connected to it. The DPU IP can be connected to the processing system (PS) with an AXI Interconnection IP as long as the DPU can correctly access the DDR memory space. Generally, when data is transferred through an  Interconnect IP, the data transaction delay will increase, reducing DPU execution time performance. Xilinx recommends that each master interface in the DPU is connected to the PS through a direct connection rather than through an AXI Interconnect IP when the AXI slave ports of the PS are enough. When the AXI slave ports of the PS are insufficient for the DPU, an AXI interconnect for connection is unavoidable.
+
+In this case, we have chosen perform the connections using the AXI Interconnect IP, as it is the most commonly used in related works. In future work it will be considered getting rid of this blocks to see if it has a significant improvement in the execution results of DNNs.
+
+
+
+### Block Design Interconnections
+
+The final block design interconnections is shown in the next figure.
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/DPUScheme.png)
 
 
 
@@ -185,6 +215,7 @@ Where:
 - `LUTRAM`: RAM look-up tables
 - `FF`: flip-flops
 - `BRAM`: block RAM
+- `DSP slice`: digital signal processing slice
 - `BUFG`: global clock buffers
 - `MMCM`: mixed mode clock manager
 
