@@ -182,6 +182,8 @@ The [clock wizard](https://china.xilinx.com/support/documentation/ip_documentati
 
 ![alt text]()
 
+The 100 MHz clock is generated with a PL fabric clock, and the others using a clock wizard with these clock as input.
+
 
 
 ### Clock Resets
@@ -194,7 +196,7 @@ Each clock rate generated for the DPU needs its own reset, which must be synchro
 
 The [AXI Interconnect IP block](https://japan.xilinx.com/support/documentation/ip_documentation/axi_interconnect/v2_1/pg059-axi-interconnect.pdf) core allows any mixture of AXI master and slave devices to be connected to it. The DPU IP can be connected to the processing system (PS) with an AXI Interconnection IP as long as the DPU can correctly access the DDR memory space. Generally, when data is transferred through an  Interconnect IP, the data transaction delay will increase, reducing DPU execution time performance. Xilinx recommends that each master interface in the DPU is connected to the PS through a direct connection rather than through an AXI Interconnect IP when the AXI slave ports of the PS are enough. When the AXI slave ports of the PS are insufficient for the DPU, an AXI interconnect for connection is unavoidable.
 
-In this case, we have chosen perform the connections using the AXI Interconnect IP, as it is the most commonly used in related works. In future work it will be considered getting rid of this blocks to see if it has a significant improvement in the execution results of DNNs.
+In this case, we have chosen perform the connections using the AXI Interconnect IP, as it is the most commonly used in related works to better handle clock reset activations during data or instruction transfers. In future work it will be considered getting rid of this blocks to see if it has a significant improvement in the execution results of DNNs.
 
 
 
@@ -204,7 +206,14 @@ The final block design interconnections is shown in the next figure.
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/DPUScheme.png)
 
+We now mention the connections that have to be taken care the most:
 
+- The DPU AXI slave is connected to the General Purpose interface of the processor through a AXI interconnect block
+- DPU data and instruction buses are conected to the High Performance procesor AXI interfaces throgh three AXI interconnect blocks.
+- The High Performance bus clock rate of the DPU has to be 90 MHz, the same as the one used for the controller data clock for the DPU
+- All the blocks that have any of the clock rates as input should have their reset as inut as well, but for the Zynq processor.
+
+![alt text](include axi interconect pictures to better understand its connections)
 
 The total board resources used by this implementation can be checked in the next figure.
 
@@ -220,8 +229,9 @@ Where:
 - `MMCM`: mixed mode clock manager
 
 
-### Assign register address for the design
 
+Assign register address for the design
+--------------------------------------
 Once all the blocks have been imported and interconnected in the design block, it is necessary to assign an address for the DPU register AXI interface.
 
 Click on the `Address Editor` window in the project manager, and select auto-assign addresses, which is the option that is right under the `Address Editor` name.
@@ -243,7 +253,8 @@ The number the DPU interrupt is connected to would be `IRQ_F2P[0]`, which corres
 
 
 
-### Generate the bitstream
+Generate the bitstream
+----------------------
 
 First of all, it is necessary to validate the IP design.
 
