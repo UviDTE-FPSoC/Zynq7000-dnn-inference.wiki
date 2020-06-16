@@ -1,18 +1,23 @@
-A project with a hardware description for ZedBoard has to be created in order to perform inference of any DNN. The essential hardware block to be able to implement DNN onto the ZedBoard is the DPU (Deep Learning Procesing Unit), which is an IP block created by Xilinx. In order to be able to import the DPU block to your own project, you have to download the DPU target reference design (TRD) from the Xilinx github repository [here](https://github.com/Xilinx/Vitis-AI).
+A project with a hardware description for ZedBoard has to be created in order to perform inference of any DNN. The essential hardware block, in order to be able to implement DNN onto the ZedBoard, is the DPU (Deep Learning Procesing Unit), which is an IP block created by Xilinx. This IP block can downloaded with the DPU target reference design (TRD) v3.0 [here](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge).
 
-This TRD has been created by Xilinx to use the DPU with the ZCU102 board, which has a Zynq MPSoC UltraScale+ chip. Therefore, the only part that is needed from this file we download is the DPU IP block, which is going to be impornted into the project created for ZedBoard.
+An newer version of the block can be downlownloaded in the [Xilinx Vitis-AI](https://github.com/Xilinx/Vitis-AI/tree/master/DPU-TRD/dpu_ip) repository. At the moment of writing this guide, the newes DPU version is v3.2. The reason to be using v3.0 is that the newest version is not compatible with the DNNDK v3.1 package, as the compiler generates a kernel that targets the DPU version 1.4.1, while DNNDK is only compatible with version 1.4.0.
+
+This TRD has been created by Xilinx to use the DPU with the ZCU102 board, which has a Zynq MPSoC UltraScale+ chip. Therefore, the only part that is needed from the downloaded file is the DPU IP block, which is going to be imported into the project created for ZedBoard.
 
 Table of Contents
 -----------------
 - [Create a Vivado Design Suite Project](#create-a-vivado-design-suite-project)
 - [Import DPU IP into the project](#import-dpu-ip-into-the-project)
 - [Import and Interconnect all necessary IP blocks](#import-and-interconnect-all-necessary-ip-blocks)
+    - [ZYNQ7 Processing System](#zynq7-processing-system)
 - [Assign register address for the design](#assign-register-address-for-the-design)
 - [Generate the bitstream](#generate-the-bitstream)
 
 
 
-### Create a Vivado Design Suite Project
+Create a Vivado Design Suite Project
+------------------------------------
+
 Open the Vivado tool. One easy way to do this in Ubuntu 18.04 LTS would be to open up a terminal window and type in `Vivado`. Once the software has booted, follow the isntructions:
 
 - Press the `Create Project` option.
@@ -33,17 +38,19 @@ Open the Vivado tool. One easy way to do this in Ubuntu 18.04 LTS would be to op
 
 
 
-### Import DPU IP into the project
+Import DPU IP into the project
+------------------------------
+
 The easiest way to proceed would be to download the [DPU TRD v3.0](https://login.xilinx.com/app/xilinxinc_f5awsprod_1/exknv8ms950lm0Ldh0x7/sso/saml), available at the [AI Developer](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge) site.
 
 
-Now, within the downloaded folder, enter this directory.
+Now, within the downloaded archive, enter this directory.
 
 ```
 cd <dpu-trd_donwload_directory>/pl/srcs/
 ```
 
-In this directory there is a folder named *dpu_ip*. This is the folder which contains the DPU IP block and which is necesary to import into the previously created project. It is not necessary, but it's recommended to copy this folder into the *ZedBoard_DPU_2019_2.ip_user_files* folder project. Open up a terminal in the directory which is shown above and enter the following commands.
+In this directory there is a folder named *dpu_ip*. This is the folder which contains the DPU IP block that is necesary to import into the previously created project. It is not mandatory, but recommended, to copy this folder into the *ZedBoard_DPU_2019_2.ip_user_files* folder project. Open up a terminal in the directory which is shown above and enter the following commands.
 
 ```
 cp dpu_ip /media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/vitis-dnn/ZedBoard_DNNs/ZedBoard_DPU_2019_2/ZedBoard_DPU_2019_2.ip_user_files/
@@ -59,7 +66,9 @@ This action will import the DPU IP block into you IP cathalog, allowing you to i
 
 
 
-### Import and Interconnect all necessary IP blocks
+Import and Interconnect all necessary IP blocks
+-----------------------------------------------
+
 The implementation of DNN inference into the ZedBoard requires a hardware description that contains not just the DPU IP block. In this section, an IP Block Design will be created, including in it all the necessary IP blocks and interconecting all of them in order to create a hardware description file which will be used to run the DNN inference on ZedBoard.
 
 With the Vivado project *ZedBoard_DPU_Config* opened, go to the `Project Manager`, at the left side of the Vivado software window and press `Create Block Design`, under the `IP INTEGRATOR` option. A new window pops up, which allows giving the block a name, *ZedBoard_DPU_HW*, and specifying a directory and source set for the design. This options shall be left as default.
@@ -68,9 +77,13 @@ With the Vivado project *ZedBoard_DPU_Config* opened, go to the `Project Manager
 
 The IP Block Design is now created. In order to import a new block, right click in the diagram window and press the `Add IP` option. This action enables a window where it is possible to type in the name of each of the IP blocks which have to be imported. Include the following ones:
 
-- **ZYNQ7 Processing System**. This is the IP block which describes the ZedBoard Z-7020 chip.
 
-The configuration of the Processing System (PS) is now described. First of all, double click the Zynq block that was just imported into the project. Once the `Re-costumize` window pops up, click on the `Presets` option and select the ZedBoard preset. The preset will therefore be applied, which will enable the most common periferics of the ZedBoard such as the UART port.
+
+### ZYNQ7 Processing System
+
+This is the IP block which describes the ZedBoard XC7Z020-1CLG484C Zynq-7000 AP SoC. The configuration of the Processing System (PS) is now described.
+
+First of all, double click the Zynq block that was just imported into the project. Once the `Re-costumize` window pops up, click on the `Presets` option and select the ZedBoard preset. The preset will therefore be applied, which will enable the most common periferics of the ZedBoard such as the UART port.
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/ZedBoard_Preset.png)
 
