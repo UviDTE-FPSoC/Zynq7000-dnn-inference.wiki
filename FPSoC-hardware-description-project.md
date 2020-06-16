@@ -132,7 +132,9 @@ The DPU fetches instructions from the off-chip memory to control the operation o
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/DPU_DSPusage.png)
 
-The DPU block implements the double data rate (DRR) technique, thus the computational clock can have twice the frequency of the data controller clock, speeding up the execution of the neural network layers. This block configuration enables architectures that use higher or lower PL resources such as [digital signal proccesing slices](https://www.xilinx.com/support/documentation/user_guides/ug479_7Series_DSP48E1.pdf) (DSP) or block RAM. Hence, the versatility of the device is increased depending on the size of the CNN an application is created for, enabling the sacrifice of execution time performance in favor of flexibility to implement other tasks or viceversa. Each DPU architecture can also implement up to 3 cores, increasing even more the amount of resources it needs, which might be key when accelerating large CNNs.
+The DPU block implements the double data rate (DRR) technique, thus the computational clock can have twice the frequency of the data controller clock, speeding up the execution of the neural network layers.
+
+This block configuration enables architectures that use higher or lower PL resources such as [digital signal proccesing slices](https://www.xilinx.com/support/documentation/user_guides/ug479_7Series_DSP48E1.pdf) (DSP) or block RAM. Hence, the flexibility of the device is increased depending on the size of the CNN an application is created for, enabling the sacrifice of execution time performance in favor of flexibility to implement other tasks or viceversa. Each DPU architecture can also implement up to 3 cores, increasing even more the amount of resources it needs, which might be key when accelerating large CNNs.
 The DPU’s layer operation features are:
 
 1. Convolution and deconvolution
