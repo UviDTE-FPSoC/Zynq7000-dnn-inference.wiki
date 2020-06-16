@@ -39,7 +39,7 @@ No Caffe models have been tried out up to this point.
 
 TensorFlow DNN models
 ---------------------
-This section gives a walkthrough some of the state of the art neural networks with the TensorFlow framework. From all the models exposed in this section, the tf_inceptionv1 is the only one that has all the details and indications to be implemented. The rest of the models have a simplified explanation to avoid repetition, as the process is very similar for all models.
+This section gives a walkthrough some of the state of the art neural networks with the TensorFlow framework. From all the models exposed in this section, the tf_inceptionv1 is the only one that has all the details and indications to be implemented. The rest of the models have a simplified explanation to avoid repetition, as the process is very similar for all of them.
 
 
 
