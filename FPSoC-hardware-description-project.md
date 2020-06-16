@@ -12,6 +12,7 @@ Table of Contents
 - [Import DPU IP into the project](#import-dpu-ip-into-the-project)
 - [Import and Interconnect all necessary IP blocks](#import-and-interconnect-all-necessary-ip-blocks)
     - [ZYNQ7 Processing System](#zynq7-processing-system)
+    - [Deep Learning Processing Unit](#deep-learning-processing-unit)
 - [Assign register address for the design](#assign-register-address-for-the-design)
 - [Generate the bitstream](#generate-the-bitstream)
 
@@ -117,8 +118,8 @@ The preset sets up several signals that will be needed later on in the DPU confi
 
 
 
+### Deep Learning Procesing Unit
 
-- **Deep Learning Procesing Unit (DPU)**.
 *É posible, en caso de que sexa necesario aumentar a dispoñibilidade de recursos do PL reducir o número de bloques DSP que implementa a DPU. Isto pódese levar a cabo seleccionando low dpu usage.*
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_Configuration1.png)
