@@ -925,7 +925,7 @@ The application is created using the same APIs and functions than the [tf_Incept
 
 -------------------------------------------------------------------------------
 
-#### Run the tf_Mobilenetv1 application in the ZedBoard
+#### Run the tf_Mobilenetv2 application in the ZedBoard
 
 The first step is to copy the application directory to the ZedBoard. Enter the directory that contains the folder with the ZedBoard application and open a terminal. Execute the following commands.
 
