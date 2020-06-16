@@ -397,7 +397,7 @@ Two time point objects of the high_resolution_clock are used to store the time a
 
 With the now() function it is possible to store the starting and finishing times of the timer, and then we can substract their values to obain the elapsed time value in seconds.
 
-````
+```
 std::chrono::time_point<std::chrono::high_resolution_clock> start, end;
 std::chrono::duration<double> elapsed_seconds;
 start = std::chrono::high_resolution_clock::now();
