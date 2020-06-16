@@ -4,6 +4,8 @@ An newer version of the block can be downlownloaded in the [Xilinx Vitis-AI](htt
 
 This TRD has been created by Xilinx to use the DPU with the ZCU102 board, which has a Zynq MPSoC UltraScale+ chip. Therefore, the only part that is needed from the downloaded file is the DPU IP block, which is going to be imported into the project created for ZedBoard.
 
+Before starting building you Vivado project, make sure you have correctly installed all the Vivado tools as described in the [Software Installation](software-installation) page.
+
 Table of Contents
 -----------------
 - [Create a Vivado Design Suite Project](#create-a-vivado-design-suite-project)
