@@ -640,14 +640,18 @@ The structure of an application making use of the APIs provided by the DNNDK v3.
 
 If inference is only going to be performed once, the image preprocesing and results post procesing can be made at any point of the program before the input of the network's data and after the output of the network's results, respectivelly. When iference is going to be performed for several images, it is recommended to include steps 4, 5 and 6 in a loop. Perform the image pre-processing in the loop previous to the input of the data, and the post-processing in the loop, after the output of the data.
 
-In the case there is more than one DPU and CPU kernel.
+There is several special cases that are now presented:
+
+- **One DPU and CPU kernel**: In the case there is one DPU and CPU kernel, the workflow is exactly the same as the one seen previously, but after step 6, the layers executed in the CPU have to be run.
+
+- **More than one DPU  and CPU kernel**: if the application only performs inference of one image, steps 2 through 8 have to be executed for one kernel, and then repeated with a new kernel. If inference is performed through several images, steps 2 throgh 8 have to be included inside a loop twice, or as many times as DPU kernels there are, with the image preprocesing being preformed before the input data in for the first kernel and the postprocessing performed after the output data of the last kernel.
 
 --------------------------------------------------------------------------
 
 DPU Hybrid Compilation
 ----------------------
 
-Applications developed for the DPU are heterogeneus programs that have code running on the target CPU and code running on the DPU. The code for CPU can be created with C/C++ language and later on be processed by a compiler such as GCC. The neural network, on the other hand, is compiled by DNNC for the DPU. In the final stage of the application, these codes have to be linked togetherby a linker such as GCC, to produce a single hybrid binary executable..
+Applications developed for the DPU are heterogeneus programs that have code running on the target CPU and code running on the DPU. The code for CPU can be created with C/C++ language and later on be processed by a compiler such as GCC. The neural network, on the other hand, is compiled by DNNC for the DPU. In the final stage of the application, these codes have to be linked togetherby a linker such as GCC, to produce a single hybrid binary executable.
 
 ### DPU Shared Library
 
