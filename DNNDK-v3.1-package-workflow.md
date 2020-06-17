@@ -1,14 +1,17 @@
-This section tends to explain how a custom application has to be created and configured in order to be able to be executed in the ZedBoard using the DNNDK v3.1 package. All the necessary steps are going to be indicated for both Caffe and Tensorflow frameworks, following the [DNNDK v3.1 package User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). 
+This section tends to explain how a custom application has to be created and configured in order to be able to be executed in the ZedBoard using the DNNDK v3.1 package. All the necessary steps are going to be indicated for both Caffe and Tensorflow frameworks, following the [DNNDK v3.1 package User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). The workflow for both frameworks is basically the same, except for the network compression step.
 
 Table of Contents
 -----------------
 - [Download a pretrained model](#download-a-pretrained-model)
 - [Network Compression](#network-compression)
   - [Caffe workflow](#caffe-workflow)
+    - [Calibration Images Directory](#calibration-images-directory)
+    - [Caffe Quantization](#caffe-quantization)
+    - [Output](#output)
   - [TensorFlow workflow](#tensorflow-workflow)
     - [Freeze the network](#freeze-the-network)
     - [Calibration dataset and input function](#calibration-dataset-and-input-function)
-    - [Quantization](#quantization)
+    - [Tensorflow Quantization](#tensorflow-quantization)
     - [Output and evaluation](#output-and-evaluation)
     - [Dump quantize simulation results](#dump-quantize-simulation-results)
 - [Network Compilation](#network-compilation)
@@ -25,32 +28,109 @@ Table of Contents
 
 
 
+Download a pretrained model
+---------------------------
 
+To download a pre-trained model you can use the [model zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/1387830ef9b846255245c1dc063e7c86ac71498e). This repository contains stat of the art convolutional neural networks for some of the most popular frameworks. These include Caffe and TensorFlow. The donwloaded archives contain the files with the models themselves and a README file with information on the rest of folders the archive includes. The most important is the last section, where the image pre-processing the networks were trained with is described.
 
 --------------------------------------------------------------------------
 
-### Network Compression
+Network Compression
+-------------------
 
-Network compression consists in reducing the size of the DNN model in order to reduce the memory usage needed by the target device when executing inference. The main compression techniques are pruning and quantization, and to execute this techniques it is necessary to use the `DECENT_Q` conda environment that was created in the [Setting up the host](software-installation#setting-up-the-host) sub-section of the [Software Installation](software-installation) page. In any case, previous to the execution of these techniques, it is necessary to prepare the model.
+Network compression consists in down sizing a DNN model in order to reduce the memory usage needed by the target device when executing inference. The main compression techniques are pruning and quantization, and to execute this techniques it is necessary to use the `DECENT` conda environment that was created in the [Setting up the host](software-installation#setting-up-the-host) sub-section of the [Software Installation](software-installation) page. In any case, previous to the execution of these techniques, it is necessary to prepare the model.
 
 The `DECENT_Q` environment needs to create a series of files to be able to properly execute pruning and quantization. This files would be the `frozen_graph.pb`, the `calibration dataset` and the `Input_fn`.
 
 > NOTE: The pruning tool is not mentioned in this guide as it has a license requirement we had no access to
 
-
-Caffe workflow
---------------
-This subsection has not been completed as all the models that have been studied up to this point used the TensorFlow framework. The workflow though, is similar to the TensorFlow one explained in the next subsection. A more specific explanation can be found in the [DNNDK v3.1 package User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
+In the remaining of the subsection, the workflow for compression of Caffe and TensorFlow models is explained separetly.
 
 
+### Caffe workflow
 
-TensorFlow workflow
--------------------
+The compression workflow for a Caffe model requires less steps than TensorFlow. When using this framework, there is two steps to be made, creating a file that performs the calibration images' preprocesing, and quantize the model to 8-bit fixed points so that the DPU can execute the kernel of the model.
+
+#### Calibration Images Directory
+
+The `.prototxt` file of the Caffe model contains the image pre-processing needed to calibrate the model after quantization. The only change that has to be made to this file is indicating the path to the calibration images, the root_folder field, and the `.txt` file containing the list of the images, source field. The code showed next appears twice in the `.prototxt` files.
+
+```
+...
+
+image_data_param {
+    source: "/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Images/calibration_data/imagenet_calib.txt"
+    root_folder: "/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Images/calibration_data/imagenet_images/"
+    batch_size: 10
+    shuffle: true
+  }
+
+...
+```
+
+Calibration is commonly performed with 100 to 1000 images. These images aren't preprocessed all together though. Usually, at the quantization step you can select the number of iterations of calibration. This indicates how many iterations of the calibration sequence are done. In the previous field, as there is the indication to use a batch_size of 10 images, the total calibration images used will be the product of the total calibration iterations indicated and this batch size.
+
+#### Caffe Quantization
+
+The model downloaded from the AI Model-Zoo repository contains the caffe floating point network model `float.prototxt`, and a `float.caffemodel` file which contains the weights of the neural network.
+
+Quantization execution is performed in a script, `decent_q.sh`, with the following content:
+
+```
+#!/usr/bin/env bash
+
+#working directory
+work_dir=$(pwd)
+#path of float model
+model_dir=${work_dir}/float
+#output directory
+output_dir=${work_dir}/decent_output
+
+if [ -f /usr/local/bin/decent ]; then
+    DECENT="decent"
+elif [ -f /usr/local/bin/decent-cpu ]; then
+    DECENT="decent-cpu"
+else
+    echo "Error: Please run DNNDK host_x86/install.sh first to install decent"
+    exit 1
+fi
+
+[ -d "$output_dir" ] || mkdir "$output_dir"
+
+$DECENT    quantize                               \
+           -model ${model_dir}/trainval.prototxt     \
+           -weights ${model_dir}/trainval.caffemodel \
+           -output_dir ${output_dir}              \
+           -method 1
+```
+
+- `model`: this model has to indicate the floating point prototxt file.
+- `weights`: indication to the `.caffemodel` file containing the weigths of the model.
+
+These two are the only mandatory fields to be included when calling the decent tool for a Caffe model. There is several other optional parameters. The most important ones are indicated:
+
+- `output_dir`: used to specify the directory where the quantization tool saves its output model.
+- `weights_bit`: field indicates the bit width for weight and bias. Default is 8.
+- `data_bit` field indicates the bit width for quantized activation. Default is also 8.
+- The `method` field can be set to 0 ro 1, indicating the method of quantization. Zero stands for non-overflow method, to make sure no values are saturated during quantization, but it might get worse results in the case of outliers. One stands for min-diffs method, allowing saturation to get lower quantization difference and higher tolerance to outliers. Usually ends up with narrower ranges than non-overflow.
+- `calib_iter`: indicates how many times the calibration function is executed. If the batch size in the quantization tool is set to unknown, being this value specified in the `input_fn` script, for each iteration performed, the calibration fuction will preprocess as many images as the batch size indicates. The total of images calibration is done with would therefore be the product between `calib_iter` and `calib_batch_size`.
+- `gpu`is where you can indicate the gpu's id when using the `decent` environment for this device. If you aren't using gpu, you can set this field to `0`.
+
+
+
+#### Output
+
+Once quantization is succesfull, two files are generated in the `output_dir`.
+
+- `deploy.prototxt`. Quantized model to later use with the compilation tool.
+- `deploy.caffemodel`. Quantized weights of the model.
+
+
+
+
+### TensorFlow workflow
+
 A TensorFlow model has a different working flow than a Caffe model. The whole process of creating a custom application with a pre-trained TensorFlow model is now explained.
-
-### Download a pretrained model
-
-To download a pre-trained model you can use the [model zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/1387830ef9b846255245c1dc063e7c86ac71498e).
 
 
 
@@ -113,7 +193,7 @@ Calibration is commonly performed with 100 to 1000 images. These images aren't p
 
 
 
-#### Quantization
+#### TensorFlow Quantization
 
 The DNN model should be now ready to perform quantization on it. In order to quantize it, we are going to use the `decent_q.sh` script.
 
@@ -145,7 +225,7 @@ These are the main fields that have to be covered in order to perfor the quantiz
 
 
 
-#### Output and evaluation
+#### Output and evaluation for TensorFlow
 
 Once quantization is succesfull, two files are generated in the `output_dir`.
 
@@ -302,13 +382,14 @@ For each quantized node, results will be saved in “*...int8.bin*” and “*..
 
 --------------------------------------------------------------------------
 
-### Network Compilation
+Network Compilation
+-------------------
 
 The architecture of the Deep Neural Network Compiler (DNNC) consists of a parser, an optimizer and a code-generator. The front-end parser is responsible for parsing the Caffe/TensorFlow model and generates an intermediate representation (IR) of the input model. The optimizer handles optimizations based on the IR, and the code generator maps the optimized IR to DPU instructions.
 
 The compilation process has two very important steps:
 
-#### DLet
+### DLet
 
 This tool is used to parse and extract varios DPU configuration parameters from the DPU Hardware Handoff file, `HWH`, generated by your vivado projet.
 
@@ -349,9 +430,20 @@ You can rename the `.dcf` for an easier one, such as `custom_zedboard`.
 > NOTE: if the .hwh file is corrupted and the DNNC tool doesn't execute properly due to the .dcf file, you can regenerate this file by going to you Vivado project and generating the output products again. This is done in section [Generate bitstream](#generate-bitstream)
 
 
-#### Compilation
+### Compilation
 
-When compiling a model, there is several parameters that have to be indicated:
+The compilation tool DNNC uses the quantization output models obtained from both Caffe or TensorFlow frameworks. The only difference needed to call the compiler with one or another is to correctly indicate the outputs.
+
+Caffe models require indication of two fields:
+
+- `prototxt`: path to the quantized `deploy.prototxt` file.
+- `caffemodel`: path to the quantized 'deploy.caffemodel' file.
+
+TensorFlow models require indication of only one field:
+
+- `float_graph`: path to the quantized `deploy.pb` file.
+
+When compiling a model, there are several parameters that have to be indicated:
 
 - `parser` can be filled up with two options, *caffe* or *tensorflow*. Depending on the model framework, you have to chose one or the otherone. If using a Caffe model, you have to indicate two more fields, `prototxt` and `caffemodel`, where you have to indicate the location of the prototxt and caffemodel files. If using TensorFlow, you have to indicate the `frozen_pb` field, where you should indicate the location of your deploy_model.pb file.
 - `dfc` field indicates the path to the configuration file that was created with the `DLet` tool.
