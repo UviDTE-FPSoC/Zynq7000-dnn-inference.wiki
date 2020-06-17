@@ -1,8 +1,10 @@
 Installing PetaLinux in the host requires a series of steps that are clearly explained [here](software-installation#petalinux).
 
-In order to configure PetaLinux to perform inference of DNNs, we have to configure the OS in a certain way. First of all, from the previous [guide](software-insallation), make sure to complete all the steps in the PetaLinux Configuration section. This section will guide you through the process of setting up your host machine to work with PetaLinux, as well as the creation and configuration of a PetaLinux project for ZedBoard. The creation of the project is done with the Xilinx ZedBoard .bsp file, which includes the ZedBoard drivers needed by PetaLinux.
+In order to configure PetaLinux to perform inference of DNNs, we have to configure the OS in a certain way. First of all, from the previous [guide](software-insallation#petalinux), make sure to complete all the steps in the PetaLinux Configuration section. This section will guide you through the process of setting up your host machine to work with PetaLinux, as well as the creation and configuration of a PetaLinux project for ZedBoard. The creation of the project is done with the Xilinx ZedBoard .bsp file, which includes the ZedBoard drivers needed by PetaLinux.
 
 If you are able to boot PetaLinux on ZedBoard, as explained in the guide, you can continue with the following specific configuration steps. Once the PetaLinux configuration has been completed, go back to section [Software Installation](software-installation) and install the DNNDK package both in the host and ZedBoard.
+
+In the case you don't want to create the PetaLinux project step by step, you can also configure it using the `.bsp` file that has been created with our own project. This file enables you to create a PetaLinux with already the same configuration that is explained here. The process of creating the project from the `.bsp` file is explained in the README.md file of the PetaLinux code section.
 
 Table of Contents
 -----------------
