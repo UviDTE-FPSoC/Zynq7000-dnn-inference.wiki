@@ -646,6 +646,8 @@ There is several special cases that are now presented:
 
 - **More than one DPU  and CPU kernel**: if the application only performs inference of one image, steps 2 through 8 have to be executed for one kernel, and then repeated with a new kernel. If inference is performed through several images, steps 2 throgh 8 have to be included inside a loop twice, or as many times as DPU kernels there are, with the image preprocesing being preformed before the input data in for the first kernel and the postprocessing performed after the output data of the last kernel.
 
+In addition to the described APIs, there is several more that can be used all along an application to retrieve the tensor address, size, height, width or number of channels, for example. All the details of all the APIs can be found in the [DNNDK v3.1 User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
+
 --------------------------------------------------------------------------
 
 DPU Hybrid Compilation
