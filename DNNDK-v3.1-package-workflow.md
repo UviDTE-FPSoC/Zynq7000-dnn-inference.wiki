@@ -2,42 +2,30 @@ This section tends to explain how a custom application has to be created and con
 
 Table of Contents
 -----------------
-- [Caffe workflow](#caffe-workflow)
-- [TensorFlow workflow](#tensorflow-workflow)
-  - [Download a pretrained model](#download-a-pretrained-model)
-  - [Network Compression](#network-compression)
+- [Download a pretrained model](#download-a-pretrained-model)
+- [Network Compression](#network-compression)
+  - [Caffe workflow](#caffe-workflow)
+  - [TensorFlow workflow](#tensorflow-workflow)
     - [Freeze the network](#freeze-the-network)
     - [Calibration dataset and input function](#calibration-dataset-and-input-function)
     - [Quantization](#quantization)
     - [Output and evaluation](#output-and-evaluation)
     - [Dump quantize simulation results](#dump-quantize-simulation-results)
-  - [Network Compilation](#network-compilation)
-    - [DLet](#dlet)
-    - [Compilation](#compilation)
-  - [Programing with DNNDK APIs](#programing-with-dnndk-apis)
-    - [DPU Kernel](#dpu-kernel)
-    - [DPU Task](#dpu-task)
-    - [DPU Node](#dpu-node)
-    - [DPU Tensor](#dpu-tensor)
-    - [TensorFlow Model](#tensorflow-model)
-  - [DPU Hybrid Compilation](#dpu-hybrid-compilation)
-    - [DPU Shared Library](#dpu-shared-library)
+- [Network Compilation](#network-compilation)
+  - [DLet](#dlet)
+  - [Compilation](#compilation)
+- [Programing with DNNDK APIs](#programing-with-dnndk-apis)
+  - [DPU Kernel](#dpu-kernel)
+  - [DPU Task](#dpu-task)
+  - [DPU Node](#dpu-node)
+  - [DPU Tensor](#dpu-tensor)
+  - [TensorFlow Model](#tensorflow-model)
+- [DPU Hybrid Compilation](#dpu-hybrid-compilation)
+  - [DPU Shared Library](#dpu-shared-library)
 
 
 
 
-Caffe workflow
---------------
-This subsection has not been completed as all the models that have been studied up to this point used the TensorFlow framework. The workflow though, is similar to the TensorFlow one explained in the next subsection. A more specific explanation can be found in the [DNNDK v3.1 package User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). 
-
-
-TensorFlow workflow
--------------------
-A TensorFlow model has a different working flow than a Caffe model. The whole process of creating a custom application with a pre-trained TensorFlow model is now explained.
-
-### Download a pretrained model
-
-To download a pre-trained model you can use the [model zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/1387830ef9b846255245c1dc063e7c86ac71498e).
 
 --------------------------------------------------------------------------
 
@@ -48,6 +36,23 @@ Network compression consists in reducing the size of the DNN model in order to r
 The `DECENT_Q` environment needs to create a series of files to be able to properly execute pruning and quantization. This files would be the `frozen_graph.pb`, the `calibration dataset` and the `Input_fn`.
 
 > NOTE: The pruning tool is not mentioned in this guide as it has a license requirement we had no access to
+
+
+Caffe workflow
+--------------
+This subsection has not been completed as all the models that have been studied up to this point used the TensorFlow framework. The workflow though, is similar to the TensorFlow one explained in the next subsection. A more specific explanation can be found in the [DNNDK v3.1 package User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
+
+
+
+TensorFlow workflow
+-------------------
+A TensorFlow model has a different working flow than a Caffe model. The whole process of creating a custom application with a pre-trained TensorFlow model is now explained.
+
+### Download a pretrained model
+
+To download a pre-trained model you can use the [model zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/1387830ef9b846255245c1dc063e7c86ac71498e).
+
+
 
 #### Freeze the network
 
