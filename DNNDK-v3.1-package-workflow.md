@@ -23,6 +23,7 @@ Table of Contents
   - [DPU Node](#dpu-node)
   - [DPU Tensor](#dpu-tensor)
   - [TensorFlow Model](#tensorflow-model)
+  - [Application Workflow](#application-workflow)
 - [DPU Hybrid Compilation](#dpu-hybrid-compilation)
   - [DPU Shared Library](#dpu-shared-library)
 
@@ -630,7 +631,16 @@ The structure of an application making use of the APIs provided by the DNNDK v3.
 1. **Open the DPU**:  This step is perfomed with the ´dpuOpen()´ API. The function attaches and opens the DPU device before the utilization of DPU resources.
 2. **Load the DPU kernel**: uses the `dpuLoadKernel()` API. It loads a DPU kernel for the specified neural network from hybrid CPU+DPU binary executable into DPU memory space, including Kernel’s DPU instructions, weight and bias. The function has an argument, which is the name of the DPU kernel outputed by the DNNC compiler.
 3. **Create a DPU task**: performed with `dpuCreateTask()`. It instantiates a DPU task from DPU Kernel and allocates corresponding DPU memory buffer. It takes a pointer to the kernel as a parameter. It is possible to indicate the mode of the task between the normal mode, which is default, profiling mode, that outputs performance information layer by layer, or dump mode, which dumps raw data for the DPU task. This last two modes are only available if the DNNC tool compiled the model in debug mode.
-4. **Network input data**: There is several APIs that can be used to input the data depending on the format it has. When working with images, `dpuSetInputImage2()` enables loading an image to the DPU without specifying its mean value. Its arguments are a pointer to the DPU task, the name of the input node and the image itself as a Mat object. The Mat datatype can be used with the opencv library. If you input is already a tensor, you can use the `dpuSetInputTensor()` with one of the four va
+4. **Network input data**: there are several APIs that can be used to input the data depending on the format it has. When working with images, `dpuSetInputImage2()` enables loading an image to the DPU without specifying its mean value. Its arguments are a pointer to the DPU task, the name of the input node and the image itself as a Mat object. The Mat datatype can be used with the opencv library. If your input is already a tensor, can use the APIs specified in section [DPU Tensor](#dpu-tensor) to set the input.
+5. **DPU task execution**: performed with `dpuRunTask()`. This task only needs a pointer to the task that is to be executed, and performs inference of the network.
+6. **Network output data**: there are several APIs in section [DPU Tensor](#dpu-tensor) to retrieve the data output in several formats.
+7. **Destroy the task**: performed with `dpuDestroyKernel()`. Destroys the DPU task and releases its resources. It takes the pointer of the task as an argument. Returns a 0 on success or negative value in failure.
+8. **Destroy the kernel**: performed with `dpuDestroyTask()`. Destroys the DPU kernel and releases its resources. Takes as an argument the pointer to the kernel. Retuns a 0 if success.
+9. **Close the DPU**: performed with `dpuClose()`. Detaches and closes the DPU device file.
+
+If inference is only going to be performed once, the image preprocesing and results post procesing can be made at any point of the program before the input of the network's data and after the output of the network's results, respectivelly. When iference is going to be performed for several images, it is recommended to include steps 4, 5 and 6 in a loop. Perform the image pre-processing in the loop previous to the input of the data, and the post-processing in the loop, after the output of the data.
+
+In the case there is more than one DPU and CPU kernel.
 
 --------------------------------------------------------------------------
 
