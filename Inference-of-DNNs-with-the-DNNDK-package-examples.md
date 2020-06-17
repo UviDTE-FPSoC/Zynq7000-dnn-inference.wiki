@@ -12,11 +12,6 @@ Table of Contents
     - [Prepare floating point frozen model and dataset for inceptionv1 example](#prepare-floating-point-frozen-model-and-dataset-for-inceptionv1-example)
     - [Inceptionv1 example Quantization](#inceptionv1-example-quantization)
     - [Inceptionv1 example Compilation](#inceptionv1-example-compilation)
-    - [Programming the inceptionv1 example application](#programming-the-inceptionv1-example-application)
-- [Model Zoo repository](#model-zoo-repository)
-  - [TensorFlow Inception_v3](#tensoflow-inception_v3)
-  - [TensorFlow Mobilenet_v1](#tensoflow-mobilenet_v1)
-  - [TensorFlow Mobilenet_v2](#tensoflow-mobilenet_v2)
 
 
 
@@ -382,7 +377,7 @@ The result files would be a .elf kernel, `resnet_v1_50_0`, to deploy in the DPU,
 
 ### TensorFlow version of inception_v1
 
-This section guides you through the steps to quantize, compile and create a simple application in C++ for a `inception_v1` model in the TensorFlow framework. We will be using the already existing scripts in the `/<xilinx-dnndk-v3.1-download_directory/xilinx_dnndk_v3.1/host/models/TensoFlow/resnet_v1_50` directory. This example follows the steps of the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). The actual creation of each of the scripts needed will be explained with detail in section [Network Deployment of DNN pre trained model](#network-deployment-of-dnn-pre-trained-model).
+This section guides you through the steps to quantize and compile `inception_v1` model in the TensorFlow framework. We will be using the already existing scripts in the `/<xilinx-dnndk-v3.1-download_directory/xilinx_dnndk_v3.1/host/models/TensoFlow/resnet_v1_50` directory. This example follows the steps of the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). The actual creation of each of the scripts needed will be explained with detail in section [Network Deployment of DNN pre trained model](#network-deployment-of-dnn-pre-trained-model).
 
 This example's directory contains several scripts. First of all it has the pre-trained model of inception_v1 in the `float_graph` folder. The files within this folder are used by the `freeze_graph.sh` to generate the `.pb` file used as imput of the quantization tool. This file's content is now displayed.
 
@@ -777,97 +772,3 @@ InceptionV1_Logits_Conv2d_0c_1x1_Conv2D(0) : 1*1*1001
 The compilation process outputs two kernels, one to deploy in the DPU, `inception_v1_0.elf`, and another one to implement in the CPU with the DNNDK APIs. The compilation tool `DNNC` also outputs a graph that ilustrates how to interconnect the kernels.
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/inception_v1_kernel_graph.jpg)
-
-
-
---------------------------------------------------------------------
-
-#### Programming the inceptionv1 example application
-
-This section is a guide to create an easy program to run the inception_v1 neural network, that was compiled in the host machine, in ZedBoard. The program is created in C/C++, as the DNNDK APIs have a better performance with this language rather than with Python. Äll the necesary functions needed to run the DPU for one image and establish its communication with the CPU will be explained. The actual code can be found at the end of this section. All the include libraries are indicated with the code.
-
-The code for managing the DPU kernels and tasks is programmed in the `main` function. An example of the structure of this fuction can be found in [DNNDK User Guide, page 51](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
-
-- `DPUKernel` is a custom datatype to create a pointer for the DPU kernel.
-- `DPUTask` is a custom datatype to create a pointer for the DPU task.
-- `dpuOpen()` function that attaches and opens the DPU device before the utilization of DPU resources.
-- `dpuLoadKernel()` loads a DPU kernel for the specified neural network from hybrid CPU+DPU binary executable into DPU memory space, including Kernel’s DPU instructions, weight and bias. The function has an argument, which is the name of the DPU kernel outputed by the DNNC compiler. In this case the name would be `inception_v1_0`. The API outputs a pointer to the loaded DPU kernel if succesful.
-- `dpuCreateTask()` instantiates a DPU task from DPU Kernel and allocates corresponding DPU memory buffer. It takes a pointer to the kernel as a parameter. It is possible to indicate the mode of the task between the normal mode, which is default, profiling mode, that outputs performance information layer by layer, or dump mode, which dumps raw data for the DPU task. This last two modes are only available if the DNNC tool compiled the model in debug mode.
-- `dpuDestroyTask()` destroys the DPU task and releases its resources. It takes the pointer of the task as an argument. Returns a 0 on success or negative value in failure.
-- `dpuDestroyKernel()` destroys the DPU kernel and releases its resources. Takes as an argument the pointer to the kernel. Retuns a 0 if success.
-- `dpuClose()` detaches and closes the DPU device file.
-
-Once the task has been created, a function is created to run image pre-processing, post-processing, DPU non-supported layers and inference.
-
-- **runInception_v1**
-
-It is the void function where the images are prepared for the neural network and the inference is actually ran. This function is going to call several others that are the ones responsible for performing pre-processing, post-processing and execution of the DPU non-suported layers. An argument containing a pointer to the created task is needed by this function.
-
-- `LoadImageNames` is a void function that takes as argument a string with the path, within the target board, where the inference images are stored. It also takes a vector as an argument, which is going to fill up with the names of the images inside the inputed path.
-
-First of all, in the function is important to check if the path is a valid directory path. The function `lstat()` is used for this matter, from the library `sys/stat.h`. This function returns a `stat` structure:
-
-```
-struct stat {
-    dev_t     st_dev;     /* ID of device containing file */
-    ino_t     st_ino;     /* inode number */
-    mode_t    st_mode;    /* protection */
-    nlink_t   st_nlink;   /* number of hard links */
-    uid_t     st_uid;     /* user ID of owner */
-    gid_t     st_gid;     /* group ID of owner */
-    dev_t     st_rdev;    /* device ID (if special file) */
-    off_t     st_size;    /* total size, in bytes */
-    blksize_t st_blksize; /* blocksize for file system I/O */
-    blkcnt_t  st_blocks;  /* number of 512B blocks allocated */
-    time_t    st_atime;   /* time of last access */
-    time_t    st_mtime;   /* time of last modification */
-    time_t    st_ctime;   /* time of last status change */
-};
-```
-
-`lstat()` takes a C-format string with the path of a file and a stat structure object as arguments, and writes information of that file in the object. To check if the path is valid, therefore, if it is a directory, the function `S_SDIR()` can be used. This fuction takes the `st_mode` field of the stat object as an argument, returning a zero if the path indicated in the function `lstat()` is a directory. If the fuction returns a negative value, the `LoadImageNames` function should be exited. Otherwise, the directory is valid and the function can continue executing.
-
-Now you can open the directory with the fuction `opendir()` from the library `sys/types.h` and read it, `readdir()`. This last function returns a dirent structure. If this structure is equal to null (nullptr), this means the directory is empty, or that you reached the end of the directory, so you should close the directory stream with `closedir()`. The dirent structure is defined in the `dirent.h` library:
-
-```
-struct dirent {
-               ino_t          d_ino;       /* Inode number */
-               off_t          d_off;       /* Not an offset; see below */
-               unsigned short d_reclen;    /* Length of this record */
-               unsigned char  d_type;      /* Type of file; not supported
-                                              by all filesystem types */
-               char           d_name[256]; /* Null-terminated filename */
-           };
-```
-
-This structure will contain the name of the content of the directory, which in this case are the images we want a list of. The only thing remaining will be to extract this name and add it to a vector that the actual `runInception_v1` function can use.
-
-- `LoadWords()` is a void function used to obtain the name of all the possible labels in the images directory, where there is a .txt file containing this information.
-
-To open the file, an `fstream` object is used. `fstream` is a datatype that represents the file stream generally, and has the capabilities of both ofstream and ifstream, which means it can create files, write information to files, and read information from files. Using this datatype with the `getline()` function, the whole .txt file can be read.
-
-Once the pre-processing is done, we need to start inference on the DPU. Before this, remember that for this model, the softmax layer has to be programed for the CPU, therefore, it is neccessary to know how many channesl are output by the output node of the DPU kernel.
-
-- `dpuGetOutputTensorCannel()` is the function that enables counting this number. It gets the total number of output tensor for the DPU task. It's arguments are a pointer to the DPU task and the output boundary node name. This name was previously obtained when running the DNNC tool. In this case, the name of the node is `InceptionV1_Logits_Conv2d_0c_1x1_Conv2D`.
-
-Once we know the number, create an array of `float` datatype with enough memory allocated.
-
-Finally, to run inference of all the images in your images directory, create a loop where you need to follow this process.
-
-- Load and do the preprocessing of the image.
-
-- Load the preprocessed image into the DPU with the API `dpuSetInputImage2()`. The image can be loaded to the DPU without specifying its mean value. Its arguments are a pointer to the DPU task, the name of the input node and the image itself as a Mat object. The Mat datatype can be used with the opencv library.                      
-
-- Run inference on the DPU. This operation is executed with the API `dpuRunTask()`, and its only argument is a pointer to the DPU task.
-
-- It can be interesting to obtain the execution time in micro-seconds at the DPU. Use the `dpuGetTaskProfile()` API. This function gets the time value after the running of the task. It's only argument is the DPU task pointer.
-
-- Once the task has been run, we need to get the output tensor. This can be done using the API `dpuGetOutputTensorInHWCFP32`, obtaining the result to be used with the CPU in (Height*Width*Channel) format and with a datatype of float32. Its arguments are a pointer to the DPU task, a pointer to the DPU output node name, the start addres of CPU memory block for storing output Tensor's data, the size of the output in bytes and the index of a sinble output tensor for the Node, with a default value of 0. The best way of indicating the CPU memory address block is creating a float pointer to an array with as many cells as channels the output tensor has. The number of channels were previously obtained with the API `dpuGetOutputTensorCannel()`.
-
-- Calculate spatial squeeze layer.
-
-- Calculate the softmax layer in the DPU, as there is no support for it in the DPU. This function should get the output Tensor array obtained in the previous step, including the size of the array and a new pointer to an array where it is possible to retrieve the solution of the layer. In this fuction it is neccesary to operate the softmax fuction, which can be retrieved from the book [Pattern Recognition and Machine Learning, page 209, section 4.3.4, ecuation 4.104](https://www.academia.edu/40339604/Pattern_Recognition_And_Machine_Learning_Information_Science_And_Statistics_by_Christopher_M.-Bish). The ecuation itself is the following, considering `y` is the output array with the size of the Tensor chanels, `a` is the data with the tensor information obtained from the DPU, `k` is the current cell number and `j` is the total number of channels.
-
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/Softmax_Ecuation.png)
-
-- Finally, create a function that prints the top results of the cells, which is as easy as checking the highest softmax vector cells values and reading the same position label with the labels vector created with the `LoadWords()` function.
