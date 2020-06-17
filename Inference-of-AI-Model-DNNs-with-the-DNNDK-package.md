@@ -457,7 +457,9 @@ int main(void) {
 
 #### Run the tf_inceptionv1 application in the ZedBoard
 
-The first step is to copy the application directory to the ZedBoard. Enter the directory that contains the folder with the ZedBoard application and open a terminal. Execute the following commands.
+Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Inceptionv1.
+
+The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
 ```
 sudo scp -r ./ZedBoard_Inception_v1 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/DNNs
@@ -597,7 +599,9 @@ The application is created using the same APIs and functions than the [tf_Incept
 
 #### Run the tf_inceptionv3 application in the ZedBoard
 
-The first step is to copy the application directory to the ZedBoard. Enter the directory that contains the folder with the ZedBoard application and open a terminal. Execute the following commands.
+Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Inceptionv3.
+
+The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
 ```
 sudo scp -r ./ZedBoard_Inception_v3 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/samples
@@ -768,7 +772,9 @@ The application is created using the same APIs and functions than the [tf_Incept
 
 #### Run the tf_Mobilenetv1 application in the ZedBoard
 
-The first step is to copy the application directory to the ZedBoard. Enter the directory that contains the folder with the ZedBoard application and open a terminal. Execute the following commands.
+Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Mobilenetv1.
+
+The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
 ```
 sudo scp -r ./ZedBoard_Mobilenetv1 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/samples
@@ -927,7 +933,9 @@ The application is created using the same APIs and functions than the [tf_Incept
 
 #### Run the tf_Mobilenetv2 application in the ZedBoard
 
-The first step is to copy the application directory to the ZedBoard. Enter the directory that contains the folder with the ZedBoard application and open a terminal. Execute the following commands.
+Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Mobilenetv2.
+
+The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
 ```
 sudo scp -r ./ZedBoard_Mobilenetv2 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/samples
