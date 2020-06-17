@@ -462,9 +462,24 @@ Once the application has been programed, and the kernel of the DPU is ready, you
 The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
 ```
-sudo scp -r ./ZedBoard_Inception_v1 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/DNNs
+$ sudo scp -r ./ZedBoard_Inception_v1 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/DNNs
 ```
 
+To execute the previous command, you have to previously establish a SSH conection with the board as explained in the subsection [SSH connection](software-installation#ssh-connection) of section [Software Installation](software-installation).
+
+Now, enter the copied folder in the ZedBoard through the SSH connection to the board and compile the application.
+
+```
+# cd ZedBoard_Inception_v1
+
+# make
+```
+
+A file is now created wiht the name of the network. To execute it, type in the following command:
+
+```
+./inception_v1
+```
 
 
 #### tf_Inception_v3
@@ -607,7 +622,21 @@ The hybrid compilation is done at the board. Enter the directory that contains t
 sudo scp -r ./ZedBoard_Inception_v3 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/samples
 ```
 
+To execute the previous command, you have to previously establish a SSH conection with the board as explained in the subsection [SSH connection](software-installation#ssh-connection) of section [Software Installation](software-installation).
 
+Now, enter the copied folder in the ZedBoard through the SSH connection to the board and compile the application.
+
+```
+# cd ZedBoard_Inception_v3
+
+# make
+```
+
+A file is now created wiht the name of the network. To execute it, type in the following command:
+
+```
+./inception_v3
+```
 
 
 
@@ -780,6 +809,22 @@ The hybrid compilation is done at the board. Enter the directory that contains t
 sudo scp -r ./ZedBoard_Mobilenetv1 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/samples
 ```
 
+To execute the previous command, you have to previously establish a SSH conection with the board as explained in the subsection [SSH connection](software-installation#ssh-connection) of section [Software Installation](software-installation).
+
+Now, enter the copied folder in the ZedBoard through the SSH connection to the board and compile the application.
+
+```
+# cd ZedBoard_Mobilenetv1
+
+# make
+```
+
+A file is now created wiht the name of the network. To execute it, type in the following command:
+
+```
+./mobilenet_v1
+```
+
 Five execution time results for `tf_mobilenetv1_1.0`:
 
 ```
@@ -939,6 +984,22 @@ The hybrid compilation is done at the board. Enter the directory that contains t
 
 ```
 sudo scp -r ./ZedBoard_Mobilenetv2 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/samples
+```
+
+To execute the previous command, you have to previously establish a SSH conection with the board as explained in the subsection [SSH connection](software-installation#ssh-connection) of section [Software Installation](software-installation).
+
+Now, enter the copied folder in the ZedBoard through the SSH connection to the board and compile the application.
+
+```
+# cd ZedBoard_Mobilenetv2
+
+# make
+```
+
+A file is now created wiht the name of the network. To execute it, type in the following command:
+
+```
+./mobilenet_v2
 ```
 
 Five execution time results for `tf_mobilenet2_1.4`:
