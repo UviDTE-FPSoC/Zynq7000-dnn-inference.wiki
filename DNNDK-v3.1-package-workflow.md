@@ -453,7 +453,7 @@ When compiling a model, there are several parameters that have to be indicated:
 
 There are more parameters that can be set, and they are all specified in the [DNNDK User Guide, pages 65-67](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
 
-An example of how to create a script to perform compilation with Inceptionv1 is now shown
+An example of how to create a script to perform compilation with Inceptionv1 and the TensorFlow framework is now shown.
 
 ```
 #!/usr/bin/env bash
@@ -512,19 +512,20 @@ $DNNC   --parser=tensorflow                         \
 
 --------------------------------------------------------------------------
 
-### Programing with DNNDK APIs
+Programing with DNNDK APIs
+--------------------------
 
 In this section the programing APIs for the DPU are explainded with detail.
 
-#### DPU Kernel
+### DPU Kernel
 
 The DPU kernel is created with the DNNC tool, after compiling a frozen graph with a given DPU configuration. This operation transforms the neural network model into an equivalent DPU assembly file, which is then assembled into an ELF object. From the prespective of the runtime application, this file becomes the execution unit for N2Cube ater invoquint the API `dpuLoadKernel()`. N2Cube loads the DPU kernel, including DPU instructions and network parameters into the DPU dedicated memory space, allocating hardware resources. After that, each DPU kernel can be instantiated into several DPU tasks by calling `dpuCreateTask()` to enable multithreaded programming.
 
-#### DPU Task
+### DPU Task
 
 Each DPU task used is a running entity of the DPU kernel. It has its own memory space so that multithreaded applications can be used to process several tasks in paralell.
 
-#### DPU Node
+### DPU Node
 
 A DPU node is a basic element of the network. It's associated to an input, output and some parameters. Each node has a unique name and the APIs are able to access their information. There is three tyes of nodes; boundary input or output node and internal node.
 
@@ -584,7 +585,7 @@ The kernel `inception_v1_0`, which is a DPU kernel, has as input node the `Incep
 
 When using the API `dpuGetInputTensor()`, the `nodeName` parameter is required to specify the boundary input node. DNNDK will generate an error if a node which is not a boundary input node is indicated in the `nameNode` field. A similar error will happen when using the `dpuGetOutputTensor()` API.
 
-#### DPU Tensor
+### DPU Tensor
 
 The DPU tensor is a set of multidimensional data used to store information while running an application. For DPU, memory storage layout for input tensor and output tensor is in the format of HWC (Height*Width*Channel), while a standard image usually has a CHW format (Channel*Height*Width). This is important when inputing or retreiving information from the DPU.
 
@@ -614,7 +615,7 @@ DNNDK provides the following APIs to get the start address, size, quantization f
 - dpuGetTensorWidth()
 - dpuGetTensorChannel()
 
-#### TensorFlow Model
+### TensorFlow Model
 
 This framework enables using very flexible pre-processing routines, with input images in BGR or RGB format. Therefore, the pre-defined APIs in the library `libdputils.so` cannot be used directly when deploying TenorFlow models. This means the users have to implement the pre-processing code themselves.
 
@@ -622,11 +623,12 @@ Although both languages are suported, C++ gives a better performance, so it is r
 
 --------------------------------------------------------------------------
 
-### DPU Hybrid Compilation
+DPU Hybrid Compilation
+----------------------
 
 Applications developed for the DPU are heterogeneus programs that have code running on the target CPU and code running on the DPU. The code for CPU can be created with C/C++ language and later on be processed by a compiler such as GCC. The neural network, on the other hand, is compiled by DNNC for the DPU. In the final stage of the application, these codes have to be linked togetherby a linker such as GCC, to produce a single hybrid binary executable..
 
-#### DPU Shared Library
+### DPU Shared Library
 
 In some cases DPU ELF files cannot be linked with the CPU code. One case is when the CPU code is created with the Python APIs. In these cases, after the Caffe or TensorFlow models are compiled to DPU ELF files, the users have to use ARM GCC toolchain to transform them into DPU shared libraries.
 
