@@ -3,6 +3,7 @@ This section tends to explain how a custom application has to be created and con
 Table of Contents
 -----------------
 - [Download a pretrained model](#download-a-pretrained-model)
+- [Download calibration and evaluation images](#download-calibration-and-evalutation-images)
 - [Network Compression](#network-compression)
   - [Caffe workflow](#caffe-workflow)
     - [Calibration Images Directory](#calibration-images-directory)
@@ -33,6 +34,51 @@ Download a pretrained model
 ---------------------------
 
 To download a pre-trained model you can use the [model zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/1387830ef9b846255245c1dc063e7c86ac71498e). This repository contains stat of the art convolutional neural networks for some of the most popular frameworks. These include Caffe and TensorFlow. The donwloaded archives contain the files with the models themselves and a README file with information on the rest of folders the archive includes. The most important is the last section, where the image pre-processing the networks were trained with is described.
+
+--------------------------------------------------------------------------
+
+Download calibration and evaluation images
+------------------------------------------
+
+The execution of all the examples needs a calibration data set of 100 to 1000 images that can be downloaded from the ImageNet dataset [here](http://academictorrents.com/collection/imagenet-2012). In this page you can download a 147 GB file with training images, which you don't need for the DNNDK package, or a 6.74 GB file with validation images. This smaller set should be downloaded, and can be done [here](http://academictorrents.com/details/a306397ccf9c2ead27155983c254227c0fd938e2). The `.tar` arquive you can download here contains up to 50000 images. The problem with this images is that there is no `.txt` file with them that contains a list of all the images with no labels. We are going to create this list with a python script. The content of this file would be the following:
+
+```python
+# -*- coding: utf-8 -*-
+
+def main():
+
+    # Open the file for writing and create it if it doewn't exist
+    f = open("imagenet_calib.txt","w+")
+
+    # Write the name of the images from 1 to 1000
+    i = 1
+    while i<10:
+        f.write("ILSVRC2012_val_0000000{}.JPEG\n".format(i))
+        i = i + 1
+
+    while i<100:
+        f.write("ILSVRC2012_val_000000{}.JPEG\n".format(i))
+        i = i + 1
+
+    while i<1000:
+        f.write("ILSVRC2012_val_00000{}.JPEG\n".format(i))
+        i = i + 1
+
+    while i<5001:
+        f.write("ILSVRC2012_val_0000{}.JPEG\n".format(i))
+        i = i + 1
+
+    #Close the file when finished
+    f.close()
+
+
+if __name__== "__main__":
+    main()
+```
+
+You can copy this text to a `<name_of_the_file>.py` file and create the `imagenet_calib.txt` file by runing the command `python <name_of_the_file>.py` in the terminal.
+
+To download both the validation data list and training data list for both imagenet datasets, with lists containig the labels, is using the script [here](https://github.com/BVLC/caffe/blob/master/data/ilsvrc12/get_ilsvrc_aux.sh).
 
 --------------------------------------------------------------------------
 
