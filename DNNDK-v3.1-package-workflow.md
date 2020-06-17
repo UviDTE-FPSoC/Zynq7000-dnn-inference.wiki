@@ -621,6 +621,17 @@ This framework enables using very flexible pre-processing routines, with input i
 
 Although both languages are suported, C++ gives a better performance, so it is recommended to port the final applications to C++.
 
+
+
+### Application workflow
+
+The structure of an application making use of the APIs provided by the DNNDK v3.1 package is now described. Most of the steps always use the same API function, but in some of them, such as the input and output of the network data, several APIs can be used.
+
+1. **Open the DPU**:  This step is perfomed with the ´dpuOpen()´ API. The function attaches and opens the DPU device before the utilization of DPU resources.
+2. **Load the DPU kernel**: uses the `dpuLoadKernel()` API. It loads a DPU kernel for the specified neural network from hybrid CPU+DPU binary executable into DPU memory space, including Kernel’s DPU instructions, weight and bias. The function has an argument, which is the name of the DPU kernel outputed by the DNNC compiler.
+3. **Create a DPU task**: performed with `dpuCreateTask()`. It instantiates a DPU task from DPU Kernel and allocates corresponding DPU memory buffer. It takes a pointer to the kernel as a parameter. It is possible to indicate the mode of the task between the normal mode, which is default, profiling mode, that outputs performance information layer by layer, or dump mode, which dumps raw data for the DPU task. This last two modes are only available if the DNNC tool compiled the model in debug mode.
+4. **Network input data**: There is several APIs that can be used to input the data depending on the format it has. When working with images, `dpuSetInputImage2()` enables loading an image to the DPU without specifying its mean value. Its arguments are a pointer to the DPU task, the name of the input node and the image itself as a Mat object. The Mat datatype can be used with the opencv library. If you input is already a tensor, you can use the `dpuSetInputTensor()` with one of the four va
+
 --------------------------------------------------------------------------
 
 DPU Hybrid Compilation
