@@ -4,6 +4,7 @@ Table of Contents
 -----------------
 - [Download a pretrained model](#download-a-pretrained-model)
 - [Download calibration and evaluation images](#download-calibration-and-evalutation-images)
+- [Prepare test dataset for target board](#prepare-test-dataset-for-target-board)
 - [Network Compression](#network-compression)
   - [Caffe workflow](#caffe-workflow)
     - [Calibration Images Directory](#calibration-images-directory)
@@ -79,6 +80,19 @@ if __name__== "__main__":
 You can copy this text to a `<name_of_the_file>.py` file and create the `imagenet_calib.txt` file by runing the command `python <name_of_the_file>.py` in the terminal.
 
 To download both the validation data list and training data list for both imagenet datasets, with lists containig the labels, is using the script [here](https://github.com/BVLC/caffe/blob/master/data/ilsvrc12/get_ilsvrc_aux.sh).
+
+-------------------------------------------------------------------------
+
+Prepare test dataset for target board
+-------------------------------------
+
+A dataset is needed in order to execute inference in the target board, ZedBoard. For our applications, we create a subset of images obtained from the ImageNet2012 dataset, with a `.txt` file where the names of the images and its labels are contained.
+
+In order to use the subset with ZedBoard, create a new folder named `test_images` and copy 500 images of the ImageNet validatio dataset into it, with a list of their names and label. This list can be donwloaded as shown in the previous section. To copy the subset into ZedBoard, introduce the following command:
+
+```
+sudo scp -r ./test_images root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/
+```
 
 --------------------------------------------------------------------------
 
