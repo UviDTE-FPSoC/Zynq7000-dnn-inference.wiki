@@ -173,7 +173,11 @@ Next figure displays a summary of the features implemented in this project for t
 
 ### Clock Wizard
 
-The [clock wizard](https://china.xilinx.com/support/documentation/ip_documentation/clk_wiz/v6_0/pg065-clk-wiz.pdf) helps creating the circuit for the DPU clock frequencies needed in the design. The established DPU configuration works with three diferent clock rates.
+The [clock wizard](https://china.xilinx.com/support/documentation/ip_documentation/clk_wiz/v6_0/pg065-clk-wiz.pdf) helps creating the circuit for the DPU clock frequencies needed in the design.
+
+![alt text]()
+
+The established DPU configuration works with three diferent clock rates.
 
 - **Register Clock**: this clock is used to for the DPU register configuration before a DPU task is executed. Its rate can usually be lower than that of the other clocks. Xilinx recommends to set it to 100 MHz.
 
