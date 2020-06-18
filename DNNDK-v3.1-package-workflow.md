@@ -183,7 +183,7 @@ A TensorFlow model has a different working flow than a Caffe model. The whole pr
 
 #### Freeze the network
 
-A frozen graph file contains a pre-trained DNN model with all its variables converted to constant values. This file is created from the `.pb` file given by the pre-trained model, and a set of checkpoint files, `.ckpt`. In order to handle this conversion, TensorFlow provides a `freeze_graph.py` script which is installed with `DECENT_Q`. To use this tool, you can execute the following commands or copy them into a `.sh` file, in order to execute them all together.
+A frozen graph file contains a pre-trained DNN model with all its variables converted to constant values in order to merge the floating point model `.pb` and the exact values of all the parameters of the network `.ckpt` into one single file. This file is created from the `.pb` file given by the pre-trained model, and a set of checkpoint files, `.ckpt`. In order to handle this conversion, TensorFlow provides a `freeze_graph.py` script which is installed with `DECENT_Q`. To use this tool, you can execute the following commands or copy them into a `.sh` file, in order to execute them all together.
 
 > NOTE: If you are using a model of the [AI Model-Zoo]() Xilinx repository, the `.pb` files that are donwloaded have already been frozen. You should therefore skip this step.
 
