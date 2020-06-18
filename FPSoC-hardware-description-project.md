@@ -175,7 +175,7 @@ Next figure displays a summary of the features implemented in this project for t
 
 The [clock wizard](https://china.xilinx.com/support/documentation/ip_documentation/clk_wiz/v6_0/pg065-clk-wiz.pdf) helps creating the circuit for the DPU clock frequencies needed in the design.
 
-![alt text]()
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/ClockWizard_1.png)
 
 The established DPU configuration works with three diferent clock rates.
 
@@ -185,7 +185,7 @@ The established DPU configuration works with three diferent clock rates.
 
 - **Computational clock**: rate at which the DSP blocks are controlled in order to execute the DNN layers of the models. This rate has to be twice as high as the data controller one, due to the use of the DDR technique in the DPU. Its frequecy is therefore established to 180 MHz.
 
-![alt text]()
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/ClockWizard_2.png)
 
 The 100 MHz clock is generated with a PL fabric clock, and the others using a clock wizard with these clock as input.
 
@@ -202,6 +202,8 @@ Each clock rate generated for the DPU needs its own reset, which must be synchro
 The [AXI Interconnect IP block](https://japan.xilinx.com/support/documentation/ip_documentation/axi_interconnect/v2_1/pg059-axi-interconnect.pdf) core allows any mixture of AXI master and slave devices to be connected to it. The DPU IP can be connected to the processing system (PS) with an AXI Interconnection IP as long as the DPU can correctly access the DDR memory space. Generally, when data is transferred through an  Interconnect IP, the data transaction delay will increase, reducing DPU execution time performance. Xilinx recommends that each master interface in the DPU is connected to the PS through a direct connection rather than through an AXI Interconnect IP when the AXI slave ports of the PS are enough. When the AXI slave ports of the PS are insufficient for the DPU, an AXI interconnect for connection is unavoidable.
 
 In this case, we have chosen perform the connections using the AXI Interconnect IP, as it is the most commonly used in related works to better handle clock reset activations during data or instruction transfers. In future work it will be considered getting rid of this blocks to see if it has a significant improvement in the execution results of DNNs.
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/AXI_interconnect_blocks.png)
 
 
 
