@@ -2,6 +2,8 @@ This section is dedicated to port model-zoo repository pre-trained models to Zed
 
 As a quick reminder, all models in this page are quantized to 8-bit integers, as the DPU IP block where the DNN are executed on the ZedBoard uses 8-bit signed integers to represent its variables. Moreover, the image pre-processing established for each of the models is indicated in the README.md file included in the archives downloaded from the [AI Model-Zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/7f3456b26724cc649960e3b6924488859eebe489). The calibration and evaluation of all the models is done with images from the ImageNet validation dataset [LSVRC2012](http://academictorrents.com/collection/imagenet-2012).
 
+The images used within the ZedBoard are a set of 500 images from the ImageNet, what enables us to be able to check in the codes if the predictions of the network are accurate compared with the actual result of the algorithm. A file with these set of test images is created in section ... .
+
 Table of Contents
 -----------------
 - [Caffe DNN models](#caffe-dnn-models)
