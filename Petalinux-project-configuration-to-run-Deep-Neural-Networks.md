@@ -4,7 +4,7 @@ In order to configure PetaLinux to perform inference of DNNs, we have to configu
 
 If you are able to boot PetaLinux on ZedBoard, as explained in the guide, you can continue with the following specific configuration steps. Once the PetaLinux configuration has been completed, go back to section [Software Installation](software-installation) and install the DNNDK package both in the host and ZedBoard.
 
-In the case you don't want to create the PetaLinux project step by step, you can also configure it using the `.bsp` file that has been created with our own project. This file enables you to create a PetaLinux with already the same configuration that is explained here. The process of creating the project from the `.bsp` file is explained in the README.md file of the PetaLinux code section.
+In the case you don't want to create the PetaLinux project step by step, you can also configure it using the `.bsp` file that has been created with our own project. This file enables you to create a PetaLinux with already the same configuration that is explained here. The process of creating the project from the `.bsp` file is explained section [Generate .bsp file](#generate-.bsp-file).
 
 Table of Contents
 -----------------
@@ -16,17 +16,21 @@ Table of Contents
   - [Driver and packages combined installation](#driver-and-packages-combined-installation)
   - [Add libraries to RootFS](#add-libraries-to-rootfs)
   - [Additional configuration](#additional-configuration)
+- [Generate .bsp file](#generate-.bsp-file)
 
 
 
-### Import and configure DPU drivers, DNNDK package and other libraries
+Import and configure DPU drivers, DNNDK package and other libraries
+-------------------------------------------------------------------
+
 There is two ways of adding drivers and packages. This task can be done with each driver or package individually, or using an adtional script that will make it easier to add or remove drivers and packages. In this section both processes are explained, as they are very similar. First of all, the DPU drivers will be added individually, and later on we'll add a script that includes all needed packages.
 
 There is two additional packages that will be included as it is mentioned in the Xilinx [AR# 73058](https://www.xilinx.com/support/answers/73058.html), where a PetaLinux project is configured to port resnet50 to a ZedBoard.
 
 
 
-#### DPU drivers
+### DPU drivers
+
 Once the PetaLinux project has been created, it is necessary to import the DPU drivers into the project. In order to do this, go back to the DNNDK v3.1 package folder that was downloaded when importing the DPU IP block into the Vivado project, [here](#import-dpu-ip-to-the-project). Once in that folder, enter the following directory.
 
 ```
@@ -71,7 +75,8 @@ Without this change, the DPU kernel driver (dpu.ko) will fail to be inserted at 
 
 
 
-#### DPU device tree definition
+### DPU device tree definition
+
 In addition to loading the DPU kernel driver, it is also needed to define the details of the DPU instantiation in the device tree content.
 
 According to the [DPU for Convolutional Neural Network v3.0, DPU IP Product Guide, page 41](https://japan.xilinx.com/support/documentation/ip_documentation/dpu/v3_0/pg338-dpu.pdf), the DPU device needs to be configured correctly under the PetaLinux device tree so that the DPU driver can work properly. Create a new node for the DPU, in a new file called `dpu.dtsi`, and place it as the child node of “amba”, in the directory `<plnx_proj_directory>/project-spec/meta-user/recipes-bsp/device-tree/files/`.
@@ -142,7 +147,8 @@ The `openmap.dtsi` is added because an indication at [AR# 73058](https://www.xil
 
 
 
-#### DPU driver individual installation
+### DPU driver individual installation
+
 Once the previous configuration has been carried out, it is time to install the drivers in the PetaLinux project. The steps that are now indicated can be found in the `README.md` document within the DPU driver folder, at `<petalinux_proj_directory>/project-spec/meta-user/recipes-modules/dpu/`.
 
 To compile and install the module to the target file system copy on the host, execute the following lines in the petalinux project directory:
@@ -190,7 +196,8 @@ $ petalinux-build
 
 
 
-#### DNNDK and autostart package installation
+### DNNDK and autostart package installation
+
 Once the DPU drivers have been installed into the project, it is turn for the DNNDK package. Go back to the `zcu102-dpu-trd-2019-1` folder that was untared from the `.bsp` file when copying the DPU drivers folder [here](#dpu-drivers).
 
 ```
@@ -211,7 +218,8 @@ In the config manager, add the autostart and dnndk packages as once done for the
 
 
 
-#### Driver and packages combined installation
+### Driver and packages combined installation
+
 If there is more than one driver or aditional package that you want to include to the PetaLinux configuration, this method is the most comfortable one. The idea would be to use a script where you can add all the drivers and packages not included in the rootfs of PetaLinux so that you don't have to compile them individually. If you just want to work with the DNNDK v3.1 package, it is recommended to skip this section. If you need to install libraries such as `apt` or `dnndk`, a solution is exposed here.
 
 The best example can be found in the DPU-TRD `.bsp` file that can be found in the [Vitis-AI repository](https://github.com/Xilinx/Vitis-AI/tree/master/DPU-TRD/prj/Vivado/dpu_petalinux_bsp). The file can be downloaded in a similar way to the `.bsp` file untar done in section [DPU drivers](#dpu-drivers). This file is a pre-configured PetaLinux project for ZCU102 where Xilinx has done all the necessary configuration in order to perform inference with this a board using Vitis-AI instead of the DNNDK v3.1 package. Visis-AI is not compatible with Zynq-7000 family chips at the writing of this guide, but in this DPU-TRD there is a good way of adding several libraries that could result to be really useful.
@@ -385,7 +393,8 @@ $ petalinux-build
 
 
 
-#### Add libraries to RootFS
+### Add libraries to RootFS
+
 The installation and execution of the DNNDK v3.1 package and the DPU need to have certain libraries installed in the OS. Add the following list of libraries:
 
 > - Filesystem > base > tar > tar
@@ -446,7 +455,8 @@ $ petalinux-build
 
 
 
-#### Additional configuration
+### Additional configuration
+
 All the steps followed in this sub-section are performed as specified in [AR# 73058](https://www.xilinx.com/support/answers/73058.html).
 
 - Expand the available memory of the kernel:
@@ -476,3 +486,23 @@ $ petalinux-package --boot --force --fsbl ./images/linux/zynq_fsbl.elf --fpga ./
 ------------------------------------------------------------------------------------------------------------------
 
 Once the PetaLinux configuration has been completed, go back to section [Software Installation](software-installation) and install the DNNDK package both in the host and ZedBoard.
+
+
+
+
+
+Generate .bsp file
+------------------
+Once you have created a PetaLinux configuration, the easiest way to reproduce it in another host machine is to generate a `.bsp` file. This type of file contains all the configuration files, as well as all the recipes imported to the PetaLinux project. In order to generate this file, use the following command.
+
+```
+petalinux-package --bsp -p /home/arroas/PetaLinux_Projects/ZedBoard_DNN_DPUv3.0/ --output ZedBoard_DNNs_DPUv3_0.bsp
+```
+
+In order to create a new project with the same configuration as the one in your `.bsp` file, enter the folder you want to create you project at and enter the following command.
+
+```
+petalinux-create -t project -s /<directory_to_bsp_file>/ZedBoard_DNNs_DPUv3_0.bsp
+```
+
+If you don want to configure the PetaLinux project yourself, a copy of our `.bsp` file is available at the code section of the repository.
