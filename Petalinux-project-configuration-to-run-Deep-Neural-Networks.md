@@ -4,7 +4,7 @@ In order to configure PetaLinux to perform inference of DNNs, we have to configu
 
 If you are able to boot PetaLinux on ZedBoard, as explained in the guide, you can continue with the following specific configuration steps. Once the PetaLinux configuration has been completed, go back to section [Software Installation](software-installation) and install the DNNDK package both in the host and ZedBoard.
 
-In the case you don't want to create the PetaLinux project step by step, you can also configure it using the `.bsp` file that has been created with our own project. This file enables you to create a PetaLinux with already the same configuration that is explained here. The process of creating the project from the `.bsp` file is explained section [Generate .bsp file](#generate-.bsp-file).
+In the case you don't want to create the PetaLinux project step by step, you can also configure it using the `.bsp` file that has been created with our own project. This file enables you to create a PetaLinux with already the same configuration that is explained here. The process of creating the project from the `.bsp` file is explained section [Generate bsp file](#generate-bsp-file).
 
 Table of Contents
 -----------------
@@ -16,7 +16,7 @@ Table of Contents
   - [Driver and packages combined installation](#driver-and-packages-combined-installation)
   - [Add libraries to RootFS](#add-libraries-to-rootfs)
   - [Additional configuration](#additional-configuration)
-- [Generate .bsp file](#generate-.bsp-file)
+- [Generate bsp file](#generate-bsp-file)
 
 
 
@@ -491,7 +491,7 @@ Once the PetaLinux configuration has been completed, go back to section [Softwar
 
 
 
-Generate .bsp file
+Generate bsp file
 ------------------
 Once you have created a PetaLinux configuration, the easiest way to reproduce it in another host machine is to generate a `.bsp` file. This type of file contains all the configuration files, as well as all the recipes imported to the PetaLinux project. In order to generate this file, use the following command.
 
