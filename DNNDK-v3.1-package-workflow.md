@@ -88,7 +88,9 @@ Prepare test dataset for target board
 
 A dataset is needed in order to execute inference in the target board, ZedBoard. For our applications, we create a subset of images obtained from the ImageNet2012 dataset, with a `.txt` file where the names of the images and its labels are contained.
 
-In order to use the subset with ZedBoard, create a new folder named `test_images` and copy 500 images of the ImageNet validatio dataset into it, with a list of their names and label. This list can be donwloaded as shown in the previous section. To copy the subset into ZedBoard, introduce the following command:
+In order to use the subset with ZedBoard, create a new folder named `test_images` and copy 500 images of the ImageNet validation dataset into it, with a list of their names and label. This validation data list can be downloaded as shown in the previous section. The final step is to add another `.txt` file which contains all the classes of the ImageNet dataset. The `words.txt` file at the `<dnndk-v3.1-package_download_directory>/common/image500_640_480/` directory contains the names of all this clases.
+
+To copy the subset into ZedBoard, introduce the following command:
 
 ```
 sudo scp -r ./test_images root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/
