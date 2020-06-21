@@ -480,50 +480,15 @@ Once the task has been created, a function is created to run image pre-processin
 
 It is the void function where the images are prepared for the neural network and the inference is actually ran. This function is going to call several others that are the ones responsible for performing pre-processing, post-processing and execution of the DPU non-suported layers. An argument containing a pointer to the created task is needed by this function.
 
-- `LoadImageNames` is a void function that takes as argument a string with the path, where a file with the names of the inference images and the solution label are found. It takes two vectors as arguments, which are going to contain the image names and the solutions separatelly. The solutions are needed in order to evaluate the accuracy of the models when executed in the ZedBoard.
-
-First of all, in the function is important to check if the path is a valid directory path. The function `lstat()` is used for this matter, from the library `sys/stat.h`. This function returns a `stat` structure:
-
-```
-struct stat {
-    dev_t     st_dev;     /* ID of device containing file */
-    ino_t     st_ino;     /* inode number */
-    mode_t    st_mode;    /* protection */
-    nlink_t   st_nlink;   /* number of hard links */
-    uid_t     st_uid;     /* user ID of owner */
-    gid_t     st_gid;     /* group ID of owner */
-    dev_t     st_rdev;    /* device ID (if special file) */
-    off_t     st_size;    /* total size, in bytes */
-    blksize_t st_blksize; /* blocksize for file system I/O */
-    blkcnt_t  st_blocks;  /* number of 512B blocks allocated */
-    time_t    st_atime;   /* time of last access */
-    time_t    st_mtime;   /* time of last modification */
-    time_t    st_ctime;   /* time of last status change */
-};
-```
-
-`lstat()` takes a C-format string with the path of a file and a stat structure object as arguments, and writes information of that file in the object. To check if the path is valid, therefore, if it is a directory, the function `S_SDIR()` can be used. This fuction takes the `st_mode` field of the stat object as an argument, returning a zero if the path indicated in the function `lstat()` is a directory. If the fuction returns a negative value, the `LoadImageNames` function should be exited. Otherwise, the directory is valid and the function can continue executing.
-
-Now you can open the directory with the fuction `opendir()` from the library `sys/types.h` and read it, `readdir()`. This last function returns a dirent structure. If this structure is equal to null (nullptr), this means the directory is empty, or that you reached the end of the directory, so you should close the directory stream with `closedir()`. The dirent structure is defined in the `dirent.h` library:
-
-```
-struct dirent {
-               ino_t          d_ino;       /* Inode number */
-               off_t          d_off;       /* Not an offset; see below */
-               unsigned short d_reclen;    /* Length of this record */
-               unsigned char  d_type;      /* Type of file; not supported
-                                              by all filesystem types */
-               char           d_name[256]; /* Null-terminated filename */
-           };
-```
-
-This structure will contain the name of the content of the directory, which in this case are the images we want a list of. The only thing remaining will be to extract this name and add it to a vector that the actual `runInception_v1` function can use.
-
-- `LoadWords()` is a void function used to obtain the name of all the possible labels in the images directory, where there is a .txt file containing this information.
+- `LoadImageNamesSolutions` is a void function that takes as argument a string with the path, where a file with the names of the inference images and the solution label are found. It takes two vectors as arguments, which are going to contain the image names and the solutions separately. The solutions are needed in order to evaluate the accuracy of the models when executed in the ZedBoard.
 
 To open the file, an `fstream` object is used. `fstream` is a datatype that represents the file stream generally, and has the capabilities of both ofstream and ifstream, which means it can create files, write information to files, and read information from files. Using this datatype with the `getline()` function, the whole .txt file can be read.
 
-Once the pre-processing is done, we need to start inference on the DPU. Before this, remember that for this model, the softmax layer has to be programed for the CPU, therefore, it is neccessary to know how many channesl are output by the output node of the DPU kernel.
+The `getline()` function enables reading the file one line at a time. Each line contains both the name of an image and its solution. In order to separate them into two different vectors, the line is copied into a C-format string variable (a 0 terminated char). This variable can be used with the `strtok()` function, which returns each word of the string variable separatly, enabling to copy them into the image names or the solution vectors.
+
+- `LoadWords()` is a void function used to obtain the name of all the possible labels in the images directory, where there is a .txt file containing this information. The function has a similar shape to the previous one, but in this case the line only contains the name of each class.
+
+In this application, once the pre-processing is done, we need to start inference on the DPU. Before this, remember that for this model the softmax layer has to be programed for the CPU, therefore, it is necessary to know how many channels are output by the output node of the DPU kernel.
 
 - `dpuGetOutputTensorCannel()` is the function that enables counting this number. It gets the total number of output tensor for the DPU task. It's arguments are a pointer to the DPU task and the output boundary node name. This name was previously obtained when running the DNNC tool. In this case, the name of the node is `InceptionV1_Logits_Conv2d_0c_1x1_Conv2D`.
 
@@ -531,9 +496,9 @@ Once we know the number, create an array of `float` datatype with enough memory 
 
 Finally, to run inference of all the images in your images directory, create a loop where you need to follow this process.
 
-- Load and do the preprocessing of the image.
+- Load and do the pre-processing of the image with `OpenCV`.
 
-- Load the preprocessed image into the DPU with the API `dpuSetInputImage2()`. The image can be loaded to the DPU without specifying its mean value. Its arguments are a pointer to the DPU task, the name of the input node and the image itself as a Mat object. The Mat datatype can be used with the opencv library.                      
+- Load the pre-processed image into the DPU with the API `dpuSetInputImage2()`. The image can be loaded to the DPU without specifying its mean value. Its arguments are a pointer to the DPU task, the name of the input node and the image itself as a Mat object. The Mat datatype can be used with the opencv library.                      
 
 - Run inference on the DPU. This operation is executed with the API `dpuRunTask()`, and its only argument is a pointer to the DPU task.
 
@@ -541,13 +506,13 @@ Finally, to run inference of all the images in your images directory, create a l
 
 Once the task has been run, we need to get the output tensor to obtain the results. This task can be done at the same time the squeeze layer is executed.
 
-- Calculate spatial squeeze layer. The spatial squeeze layer deletes all the dimensions of a tensor that are equal to one. The output tensor of a ImageNet DNN is always [1, 1, 1, 1001]. In order to just leave the last dimension,  the API `dpuGetOutputTensorInHWCFP32` can be used, obtaining the output tensor result that can be used by the CPU in (Height*Width*Channel) format and with a datatype of float32. Its arguments are a pointer to the DPU task, a pointer to the DPU output node name, the start addres of CPU memory block for storing output Tensor's data, the size of the output in bytes and the index of a sinble output tensor for the Node, with a default value of 0. The best way of indicating the CPU memory address block is creating a float pointer to an array with as many cells as channels the output tensor has. The number of channels were previously obtained with the API `dpuGetOutputTensorCannel()`.
+- Calculate spatial squeeze layer. The spatial squeeze layer deletes all the dimensions of a tensor that are equal to one. The output tensor of a ImageNet DNN is always [1, 1, 1, 1001]. In order to just leave the last dimension,  the API `dpuGetOutputTensorInHWCFP32` can be used, obtaining the output tensor result that can be used by the CPU in (Height*Width*Channel) format and with a datatype of float32. Its arguments are a pointer to the DPU task, a pointer to the DPU output node name, the start address of CPU memory block for storing output Tensor's data, the size of the output in bytes and the index of a single output tensor for the Node, with a default value of 0. The best way of indicating the CPU memory address block is creating a float pointer to an array with as many cells as channels the output tensor has. The number of channels were previously obtained with the API `dpuGetOutputTensorCannel()`.
 
 - Calculate the softmax layer in the DPU, as there is no support for it in the DPU. This function should get the output Tensor array obtained in the previous step, including the size of the array and a new pointer to an array where it is possible to retrieve the solution of the layer. In this fuction it is neccesary to operate the softmax fuction, which can be retrieved from the book [Pattern Recognition and Machine Learning, page 2.9, section 4.3.4, ecuation 4.104](https://www.academia.edu/40339604/Pattern_Recognition_And_Machine_Learning_Information_Science_And_Statistics_by_Christopher_M.-Bish). The ecuation itself is the following, considering `y` is the output array with the size of the Tensor chanels, `a` is the data with the tensor information obtained from the DPU, `k` is the current cell number and `j` is the total number of channels.
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/Softmax_Ecuation.png)
 
-- Finally, create a function that shows you the top results of the cells
+- Finally, create a function that shows you the top results of the cells and obtains the metrics of the top1 and top5 accuracy in the board. This can easily be done in a loop, retrieving the values of the cells with the highest predictions using the class [pair](http://www.cplusplus.com/reference/utility/pair/).
 
 -----------------------------------------------------
 
