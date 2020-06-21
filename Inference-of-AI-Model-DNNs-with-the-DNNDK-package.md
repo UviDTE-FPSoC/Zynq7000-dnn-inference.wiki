@@ -1,6 +1,6 @@
 This section is dedicated to port model-zoo repository pre-trained models to ZedBoard. The coverage of the section includes the optimization process, compilation and application creation. All the models donwloaded from this repository have already been frozen, therefore there is no need to use the DNNDK v3.1 package `freeze` tool. [Here](https://github.com/Xilinx/AI-Model-Zoo) there is a link to the Xilinx model-zoo repository, source of all the models used in this section.
 
-As a quick reminder, all models in this page are quantized to 8-bit integers, as the DPU IP block where the DNN are executed on the ZedBoard uses 8-bit signed integers to represent its variables. Moreover, the image pre-processing established for each of the models is indicated in the README.md file included in the archives downloaded from the [AI Model-Zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/7f3456b26724cc649960e3b6924488859eebe489). The calibration and evaluation of all the models is done with images from the ImageNet validation dataset [LSVRC2012](http://academictorrents.com/collection/imagenet-2012).
+As a quick reminder, all models in this page are quantized to 8-bit integers, as the DPU IP block where the DNN are executed on the ZedBoard uses 8-bit signed integers to represent its variables. In to use the quantization too, you have to activate the conda DECENT environment. Moreover, the image pre-processing established for each of the models is indicated in the README.md file included in the archives downloaded from the [AI Model-Zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/7f3456b26724cc649960e3b6924488859eebe489). The calibration and evaluation of all the models is done with images from the ImageNet validation dataset [LSVRC2012](http://academictorrents.com/collection/imagenet-2012).
 
 The images used within the ZedBoard are a set of 500 images from the ImageNet, what enables us to be able to check in the codes if the predictions of the network are accurate compared with the actual result of the algorithm. A file with these set of test images is created in section [Prepare test dataset for target board](dnndk-v3.1-package-workflow#prepare-test-dataset-for-target-board) in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow) page.
 
@@ -624,19 +624,20 @@ A file is now created wiht the name of the network. To execute it, type in the f
 
 
 #### tf_Inception_v3
+
 The first step to create an application for the TensorFlow tf_Inceptionv3 model is to donwload the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=tf_inceptionv3_imagenet_299_299_1.1.zip). The name of this model in the repository is `tf_inceptionv3_imagenet_299_299_11.45G_1.1`. This name indicates that the model uses the TensorFlow framework, `tf`, the name of the network itself, `inceptionv4`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `299x299`, the computation of the model (how many GPOS per image), `11.45G` and the version of Vitis-AI the network was trained for, `v1.1`.
 
-All the scripts, python and c++ needes to execute the tf_Inceptionv3 application are included in the repository.
+All the scripts, python and c++ needes to execute the tf_Inceptionv3 application are included in the repository. This files can be found in the following [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3).
 
 -----------------------------------------------------------------------------
 
 #### Quantization of tf_Inceptionv3
 
-The quantization of the model requires two main steps. First of all, the pre-processing of the calibration images, performed with two python scripts, one with the operations that are going to take place, and another one with the definition of the functions.
+The quantization of the model requires two main steps. First of all, the pre-processing of the calibration images, performed with two python scripts, one with the operations that are going to take place ([inception_v3_input_fn.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/inception_v3_input_fn.py)), and another one with the definition of the functions ([inception_v3_preprocessing.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/inception_v3_preprocessing.py)).
 
-The image pre-processing is indicated in the model README.md file. For tf_inceptionv3, the images are going to be crop from the central region to an 87.5% of the image  and resized with the `cv2.resize` function from `OpenCV`. This operation makes sure all input images are `299x299` pixels. Afterwards, bgr2rgb function is implemented, as the images are loaded in the BGR format by OpenCV. The last step is to apply normalization is applied to convert the images to `RGB` format and to make sure all the image layer values are in the -1 to 1 range.
+The image pre-processing is indicated in the model's README.md file. For tf_inceptionv3, the images are going to be cropped from the central region to an 87.5% of the image  and resized with the `cv2.resize` function from `OpenCV`. This operation makes sure all input images are `299x299` pixels. Afterwards, bgr2rgb function is implemented, as the images are loaded in the BGR format by OpenCV, but the DNN requires them to be in RGB format. The last step is to apply normalization to make sure all the image layer values are in the -1 to 1 range.
 
-Once the pre-processing script is ready quantization is performed with the `decent_q.sh`. It is important to make sure the input and ouput node names are correctly indicated. To check these names, enter the tf_nception_v3 directory downloaded from the model-zoo repository, enter the float folder and execute the following command.
+Once the pre-processing script is ready, quantization is performed with the [decent_q.sh](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/decent_q.sh). It is important to make sure the input and ouput node names are correctly indicated. To check these names, enter the tf_Inception_v3 directory from the archive downloaded at the model-zoo repository, enter the float folder and execute the following command.
 
 ```
 cd float
@@ -651,7 +652,7 @@ Found 1 possible inputs: (name=input, type=float(1), shape=[?,299,299,3])
 Found 1 possible outputs: (name=InceptionV3/Predictions/Reshape_1, op=Reshape)
 ```
 
-With this information, create the quantization script and run it. The correct output is now shown:
+With this information, create the quantization script and run it, `sh decent_q.sh`. The expected output is now shown:
 
 ```
 INFO: Checking Float Graph...
@@ -668,9 +669,9 @@ INFO: Output:
   deploy_model: ./quantize_results/deploy_model.pb
 ```
 
-Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from section [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Copy the code to a python script in your inception_v3 model directory, and make sure the input_fn.py script call within the code has the correct name, which in this case should be `inception_v3_input_fn.py`, rather than `inception_v1_input_fn.py`. Now, add to the beggining of your `inception_v3_input_fn.py` the code to execute the image pre-processing during evaluation.
+Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. For this task we use the evaluation script from section [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Copy the code to a python script in your tf_inception_v3 model directory, and make sure the input_fn.py script call within the code has the correct name, which in this case should be `inception_v3_input_fn.py`, rather than `inception_v1_input_fn.py`. Now, add to the beggining of your [inception_v3_input_fn.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/inception_v3_input_fn.py) the code to execute the image pre-processing during evaluation.
 
-You are now ready to call the evaluation of the frozen graph with the following script for 2500 images. Execute `sh evaluate_flozen_graph.sh`:
+You are now ready to call the evaluation of the frozen graph with the following [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/evaluate_frozen_graph.sh) for 2500 images. Execute `sh evaluate_flozen_graph.sh`:
 
 ```
 Start Evaluation for 50 Batches...
@@ -678,13 +679,15 @@ Start Evaluation for 50 Batches...
 Accuracy: Top1: 0.7744000005722046, Top5: 0.9311999988555908
 ```
 
-Now, repeat the same proccess for the quantization model. Execute `sh evaluate_quantized_graph.sh`:
+Now, repeat the same proccess for the quantization model with this [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/evaluate_quantized_graph.sh). Execute `sh evaluate_quantized_graph.sh`:
 
 ```
 Start Evaluation for 50 Batches...
 100% (50 of 50) |########################| Elapsed Time: 0:02:13 Time:  0:02:13
 Accuracy: Top1: 0.7775999999046326, Top5: 0.921199996471405
 ```
+
+The following table shows a comparison of the evaluations performad in the host machine of the frozen and quantized models.
 
 |Accuracy|Frozen Graph|Quantized Graph|
 |--------|------------|---------------|
@@ -695,7 +698,7 @@ Accuracy: Top1: 0.7775999999046326, Top5: 0.921199996471405
 
 #### Compilation of tf_Inceptionv3
 
-The compilation process is performed with the DNNC tool, for which the `dnnc_ZedBoard.sh` script has to be created. Its result is now shown.
+The compilation process is performed with the DNNC tool, for which the [dnnc_ZedBoard.sh](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/dnnc_ZedBoard.sh) script has to be created. Its result is now shown.
 
 ```
 Compiling Network inception_v3
@@ -743,19 +746,21 @@ InceptionV3_Logits_Conv2d_1c_1x1_Conv2D(0) : 1*1*1001
          InceptionV3_Predictions_Softmax : 1*1*1001
 ```
 
-With this output we now know the name of the input and output boundary nodes of the DPU (`InceptionV3_InceptionV3_Conv2d_1a_3x3_Conv2D` and `InceptionV3_Logits_Conv2d_1c_1x1_Conv2D` respecively), which we need to comunicate the ZedBoard's CPU with the DPU, the name of the DPU kernel(`inception_v3_0`) and the layers that are not supported by the DPU which have to be included in the CPU kernel (`squeeze andsoftmax layer`).
+With this output we now know the name of the input and output boundary nodes of the DPU (`InceptionV3_InceptionV3_Conv2d_1a_3x3_Conv2D` and `InceptionV3_Logits_Conv2d_1c_1x1_Conv2D` respecively), which we need to comunicate the ZedBoard's CPU with the DPU, the name of the DPU kernel(`inception_v3_0`) and the layers that are not supported by the DPU which have to be included in the CPU kernel (`squeeze and softmax layer`).
 
 -------------------------------------------------------------------------------
 
 #### Programming the application for tf_Inceptionv3
 
-The application is created using the same APIs and functions than the [tf_Inceptionv1](#tf_inceptionv1) application.
+The application is created using the same APIs and functions than the [tf_Inceptionv1](#tf_inceptionv1) application. A copy of the code is available in this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/ZedBoard_Inception_v3/src/main.cc).
+
+To measure execution time with random inputs, use this other [code](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/ZedBoard_Inception_v3/src/main_RANDOMINPUT.cc).
 
 -------------------------------------------------------------------------------
 
 #### Run the tf_inceptionv3 application in the ZedBoard
 
-Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Inceptionv3.
+Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of this folder [here](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v3/ZedBoard_Inception_v3).
 
 The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
@@ -789,15 +794,17 @@ The first step to create an application for the TensorFlow mobilenet_v1_1.0 mode
 
 In this application the target device is a ZedBoard, therefore we are using the DNNDK v3.1 rather than Vitis-AI v1.1, which won't be a problem at all.
 
+A copy of all the scripts used in this application can be found in this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0).
+
 -----------------------------------------------------------------------------
 
 Quantization of tf_Mobilenetv1
 
-The quantization of the model requires pre-processing for the calibration images.
+The quantization of the model requires pre-processing for the calibration images. This task is done with the script [mobilenet_v1_input_fn.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/mobilenet_v1_input_fn.py), which calls all the required operations, and the script [mobilenet_v1_preprocessing.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/mobilenet_v1_preprocessing.py), which defines the functions used in the previous script.
 
 The pre-processing is indicated in the README.md file of the model. For tf_Mobilenetv1, the images are going to be crop from the central region to an 87.5% of the image  and resized with the `cv2.resize` function from `OpenCV`. This operation makes sure all input images are `224x224` pixels. Afterwards, bgr2rgb function is implemented, as the images are loaded in the BGR format by OpenCV. The last step is to apply normalization is applied to convert the images to `RGB` format and to make sure all the image layer values are in the -1 to 1 range.
 
-Once the pre-processing script is ready, a quantization script is going to be created, `decent_q.sh`. It is important to make sure the input and ouput node names are correctly indicated. To check these names, enter the tf_Mobilenetv1 directory downloaded from the model-zoo repository, enter the float folder and execute the following command.
+Once the pre-processing script is ready, a quantization script is going to be created, [decent_q.sh](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/decent_q.sh). It is important to make sure the input and ouput node names are correctly indicated. To check these names, enter the tf_Mobilenetv1 directory from the archive downloaded at the model-zoo repository, enter the float folder and execute the following command.
 
 ```
 cd float
@@ -829,9 +836,9 @@ INFO: Output:
   deploy_model: ./quantize_results/deploy_model.pb
 ```
 
-Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from section [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Copy the code to a python script in your tf_Mobilenetv1 model directory, and make sure the input_fn.py script call within the code has the correct name, which in this case should be `mobilenet_v1_input_fn.py`, rather than `inception_v1_input_fn.py`. Now, add to the beggining of your `mobilenet_v1_input_fn.py` the image pre-processing tasks.
+Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from section [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Copy the code to a python script in your tf_Mobilenetv1 model directory, and make sure the input_fn.py script call within the code has the correct name, which in this case should be `mobilenet_v1_input_fn.py`, rather than `inception_v1_input_fn.py`. Now, add to the beggining of your [mobilenet_v1_input_fn.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/mobilenet_v1_input_fn.py) the image pre-processing tasks.
 
-You are now ready to call the evaluation of the frozen graph with `sh evaluate_frozen_graph.sh`. The result should be the following.
+You are now ready to call the evaluation of the frozen graph [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/evaluate_frozen_graph.sh) with `sh evaluate_frozen_graph.sh`. The result should be the following.
 
 ```
 Start Evaluation for 50 Batches...
@@ -839,7 +846,7 @@ Start Evaluation for 50 Batches...
 Accuracy: Top1: 0.731599998474121, Top5: 0.9023999965190888
 ```
 
-Now, repeat the same proccess for the quantization model, `sh evaluate_quantized_graph.sh`.
+Now, repeat the same proccess for the quantization model [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/evaluate_quantized_graph.sh), `sh evaluate_quantized_graph.sh`.
 
 ```
 Start Evaluation for 50 Batches...
@@ -873,8 +880,8 @@ Accuracy: Top1: 0.708200001001358, Top5: 0.8971999943256378
 
 |Accuracy|Frozen Graph     |Quantized Graph 8-bits|Quantized Graph 12-bits|
 |--------|-----------------|----------------------|-----------------------|
-|Top1    |0.6420           |0.0144                |0.7082                 |
-|Top5    |0.8520           |0.0624                |0.8972                 |
+|Top1    |0.7316           |0.0144                |0.7082                 |
+|Top5    |0.9024           |0.0624                |0.8972                 |
 
 The reason for the high drop in accuracy is that the weights lose too much information when quantizing to 8-bits. A solution to this problem is going to be provided in future relesases of Vitis-AI, enabling fine tunning when quantizing the models. As the DPU IP block uses 8-bit signed integers to represent its variables, the 16-bit accurate model cannot be used for the measurements of time.
 
@@ -882,7 +889,7 @@ The reason for the high drop in accuracy is that the weights lose too much infor
 
 Compilation of tf_Mobilenetv1
 
-The compilation process is performed with the DNNC tool.
+The compilation process is performed with the DNNC tool, running the [dnnc_ZedBoard.sh](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/dnnc_ZedBoard.sh) script with `sh dnnc_ZedBoard.sh`.
 
 ```
 Compiling Network mobilenet_v1
@@ -936,7 +943,9 @@ With this output we now know the name of the input and output boundary nodes of 
 
 #### Programming the application for tf_Mobilenetv1
 
-The application is created using the same APIs and functions than the [tf_Inceptionv1](#tf_inceptionv1) application.
+The application is created using the same APIs and functions than the [tf_Inceptionv1](#tf_inceptionv1) application. A copy of the code is available in this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/ZedBoard_mobilenet_v1/src/main.cc).
+
+If you want to execute the DNN with random inputs, use this [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/ZedBoard_mobilenet_v1/src/main_RANDOMINPUT.cc).
 
 -------------------------------------------------------------------------------
 
