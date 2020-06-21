@@ -65,55 +65,7 @@ The quantization has not been performed as the DECENT tool generates an error wi
 
 #### Compilation of cf_Inceptionv1
 
-The compilation process is performed with the DNNC tool, for which we create the following script.
-
-```
-#!/usr/bin/env bash
-
-net="inception_v1"
-CPU_ARCH="arm32"
-DNNC_MODE="debug"
-dnndk_board="ZedBoard"
-dnndk_dcf="../../dcf/custom_zedboard.dcf"
-
-echo "Compiling Network ${net}"
-
-model_dir="quantized"
-output_dir="dnnc_output"
-
-DNNC=dnnc
-
-# Get DNNDK config info
-if [ ! -f /etc/dnndk.conf ]; then
-    echo "Error: Cannot find /etc/dnndk.conf"
-    exit 1
-else
-    tmp=$(grep "DNNDK_VERSION=" /etc/dnndk.conf)
-    dnndk_version=${tmp#DNNDK_VERSION=}
-    dnndk_version=${dnndk_version#v}
-    echo "DNNDK      : $dnndk_version"
-    echo "Board Name : $dnndk_board"
-    echo "DCF file   : $dnndk_dcf"
-fi
-
-if [ ! -d "$model_dir" ]; then
-    echo "Can not found directory of $model_dir"
-    exit 1
-fi
-
-[ -d "$output_dir" ] || mkdir "$output_dir"
-
-echo "CPU Arch   : $CPU_ARCH"
-echo "DNNC Mode  : $DNNC_MODE"
-echo "$(dnnc --version)"
-$DNNC   --prototxt=${model_dir}/deploy.prototxt    \
-       --caffemodel=${model_dir}/deploy.caffemodel \
-       --output_dir=${output_dir}                  \
-       --net_name=${net}                           \
-       --dcf=${dnndk_dcf}                          \
-       --mode=${DNNC_MODE}                         \
-       --cpu_arch=${CPU_ARCH}
-```
+The compilation process is performed with the DNNC tool, for which we create the [dnnc_ZedBoard.sh](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_inceptionv1/dnnc_ZedBoard.sh) script.
 
 When creating a ZedBoard application it is important to make sure the CPU Arch selected is `arm32`, otherwise the DPU model won't work. It is also important to specify where is your board `.dcf` file located. If you are using the Petalinux Xilinx image for ZedBoard, that can be downloaded [here](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge), you'll find this file in the `<dnndk_package_v3.1_directory>/host_x86/dcf/ZedBoard.dcf`. If you are using the custom project created in this guide, you can generate the `.dcf` file with the `DLet` tool as explained in section [DLet](dnndk-v3.1-package-workflow#dlet), in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow).
 
@@ -180,11 +132,12 @@ The pre-processing of the images is indicated in the README.md file of the model
 
 The function used to print the top 5 predictions is now used to obtain the metrics for the precision. The code is very simple, and uses two counters, one for the top1 metric and another one for the top5, that are incremented for each iteration if the predictions have the correct solution as the top answer or in the top5 answers.
 
+The code for the ZedBoard application can be found [here](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_inceptionv1/Caffe_Inception_v1/src/main.cc). In the case you don't want to use images with the application, you can randomly create the inputs of the deep neural network. An example application can be seen [here](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_inceptionv1/Caffe_Inception_v1/src/main_RANDOMINPUT.cc).
 
 
 #### Run the cf_inceptionv1 application in the ZedBoard
 
-Once the application has been programmed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `source`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Inceptionv1.
+Once the application has been programmed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `source`, with the C++ code inside, and a makefile to compile the application in the ZedBoard. A copy of this folder is available in the code section of the repository, [here](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_inceptionv1/Caffe_Inception_v1).
 
 The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
