@@ -361,34 +361,13 @@ INFO: Output:
   deploy_model: ./quantize_results/deploy_model.pb
 ```
 
-Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from subsection [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) at page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The `inception_v1_input_fn.py` script includes a function to perform the image pre-processing of the evaluation script. You are now ready to call the evaluation of the frozen graph with the following script. The evaluation is performed with 2500 images.
+Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from subsection [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) at page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The [inception_v1_input_fn.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/inception_v1_input_fn.py) script includes a function to perform the image pre-processing of the evaluation script. You are now ready to call the evaluation of the frozen graph with the following [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/evaluate_frozen_graph.sh). The evaluation is performed with 2500 images.
 
 ```
-#!/bin/sh
-
-set -e
-
-# Please set your imagenet validation dataset path here,
-IMAGE_DIR=/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Images/calibration_data/imagenet_images/
-IMAGE_LIST=/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Images/calibration_data/val.txt
-
-# Please set your batch size settings here, #IMAGES = VAL_BATCHES * BATCH_SIZE
-# Commonly there are 5w image in total for imagenet validation dataset
-EVAL_BATCHES=50	    #1000
-BATCH_SIZE=50
-
-python inception_v1_eval.py \
-  --input_frozen_graph ./float/inception_v1_inference.pb \
-  --input_node input \
-  --output_node InceptionV1/Logits/Predictions/Reshape_1 \
-  --eval_batches $EVAL_BATCHES \
-  --batch_size $BATCH_SIZE \
-  --eval_image_dir $IMAGE_DIR \
-  --eval_image_list $IMAGE_LIST \
-  --gpu 0
+sh evaluate_frozen_graph.sh
 ```
 
-You can copy the avobe code and save it with the extension `.sh` and run it with the command `sh <name>.sh` with the `decent` environment activated. The result should be the following.
+The result should be the following.
 
 ```
 Start Evaluation for 50 Batches...
@@ -396,34 +375,13 @@ Start Evaluation for 50 Batches...
 Accuracy: Top1: 0.6992000031471253, Top5: 0.896399998664856
 ```
 
-Now, repeat the same proccess -for the quantization model.
+Now, repeat the same process for the quantization model with the [following script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/evaluate_quantized_graph.sh).
 
 ```
-#!/bin/sh
-
-set -e
-
-# Please set your imagenet validation dataset path here,
-IMAGE_DIR=/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Images/calibration_data/imagenet_images/
-IMAGE_LIST=/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Images/calibration_data/val.txt
-
-# Please set your batch size settings here, #IMAGES = VAL_BATCHES * BATCH_SIZE
-# Commonly there are 5w image in total for imagenet validation dataset
-EVAL_BATCHES=50		#1000
-BATCH_SIZE=50
-
-python inception_v1_eval.py \
-  --input_frozen_graph quantize_results/quantize_eval_model.pb \
-  --input_node input \
-  --output_node InceptionV1/Logits/Predictions/Reshape_1 \
-  --eval_batches $EVAL_BATCHES \
-  --batch_size $BATCH_SIZE \
-  --eval_image_dir $IMAGE_DIR \
-  --eval_image_list $IMAGE_LIST \
-  --gpu 0
+sh evaluate_quantized_graph.sh
 ```
 
-The result of the evalutaion should be similar to this one.
+The result of the evaluation should be similar to this one.
 
 ```
 Start Evaluation for 50 Batches...
@@ -441,64 +399,11 @@ Accuracy: Top1: 0.6816000032424927, Top5: 0.887999997138977
 
 #### Compilation of tf_Inceptionv1
 
-The compilation process is performed with the DNNC tool, for which we create the following script.
+The compilation process is performed with the DNNC tool, for which we create the [following script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/dnnc_ZedBoard.sh).
 
-```
-#!/usr/bin/env bash
+When creating a ZedBoard application it is important to make sure the CPU Arch selected is `arm32`, otherwise the DPU model won't work. It is also important to specify where is your board `.dcf` file located. If you are using the custom project created in this guide, you can generate the `.dcf` file with the `DLet` tool as explained in section [DLet](dnndk-v3.1-package-workflow#dlet), in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow).
 
-net="inception_v1"
-CPU_ARCH="arm32"
-DNNC_MODE="debug"
-dnndk_board="ZedBoard"
-dnndk_dcf="../dcf/custom_zedboard.dcf"
-
-echo "Compiling Network ${net}"
-
-# Work space directory
-work_dir=$(pwd)
-
-# Path of caffe quantization model
-model_dir=${work_dir}/quantize_results
-# Output directory
-output_dir="dnnc_output"
-
-tf_model=${model_dir}/deploy_model.pb
-
-DNNC=dnnc
-
-# Get DNNDK config info
-if [ ! -f /etc/dnndk.conf ]; then
-    echo "Error: Cannot find /etc/dnndk.conf"
-    exit 1
-else
-    tmp=$(grep "DNNDK_VERSION=" /etc/dnndk.conf)
-    dnndk_version=${tmp#DNNDK_VERSION=}
-    dnndk_version=${dnndk_version#v}
-    echo "DNNDK      : $dnndk_version"
-    echo "Board Name : $dnndk_board"
-    echo "DCF file   : $dnndk_dcf"
-fi
-
-if [ ! -d "$model_dir" ]; then
-    echo "Can not found directory of $model_dir"
-    exit 1
-fi
-
-[ -d "$output_dir" ] || mkdir "$output_dir"
-
-echo "CPU Arch   : $CPU_ARCH"
-echo "DNNC Mode  : $DNNC_MODE"
-echo "$(dnnc --version)"
-$DNNC   --parser=tensorflow                         \
-       --frozen_pb=${tf_model}                     \
-       --output_dir=${output_dir}                  \
-       --dcf=${dnndk_dcf}                          \
-       --mode=${DNNC_MODE}                         \
-       --cpu_arch=${CPU_ARCH}                      \
-       --net_name=${net}
-```
-
-When creating a ZedBoard application it is important to make sure the CPU Arch selected is `arm32`, otherwise the DPU model won't work. It is also important to specify where is your board `.dcf` file located. If you are using the Petalinux Xilinx image for ZedBoard, that can be donwloaded [here](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge), you'll find this file in the `<dnndk_package_v3.1_directory>/host_x86/dcf/ZedBoard.dcf`. If you are using the custom project created in this guide, you can generate the `.dcf` file with the `DLet` tool as explained in section [DLet](dnndk-v3.1-package-workflow#dlet), in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow).
+Execute the compilation script, `sh dnnc_ZedBoard.sh`.
 
 ```
 Compiling Network inception_v1
@@ -546,7 +451,7 @@ InceptionV1_Logits_Conv2d_0c_1x1_Conv2D(0) : 1*1*1001
   InceptionV1_Logits_Predictions_Softmax : 1*1*1001
 ```
 
-With this output we now know the name of the input and output boundary nodes of the DPU (`InceptionV1_InceptionV1_Conv2d_1a_7x7_Conv2D` and `InceptionV1_Logits_Conv2d_0c_1x1_Conv2D` respecively), which we need to comunicate the ZedBoard's CPU with the DPU, the name of the DPU kernel(`inception_v1_0`) and the layers that are not supported by the DPU which have to be included in the CPU kernel (`squeeze and softmax layer`).
+With this output we now know the name of the input and output boundary nodes of the DPU (`InceptionV1_InceptionV1_Conv2d_1a_7x7_Conv2D` and `InceptionV1_Logits_Conv2d_0c_1x1_Conv2D` respecively), which we need to communicate the ZedBoard's CPU with the DPU, the name of the DPU kernel(`inception_v1_0`) and the layers that are not supported by the DPU which have to be included in the CPU kernel (`squeeze and softmax layer`).
 
 -------------------------------------------------------------------------------------------
 
@@ -556,7 +461,7 @@ The application workflow follows the indications at [Application Workflow](dnndk
 
 1. **Application main workflow**.
 
-Äll the necesary functions needed to run the DPU for one image and establish its communication with the CPU will be explained. The actual code can be found at the end of this section. All the include libraries are indicated with the code.
+Äll the necessary functions needed to run the DPU for one image and establish its communication with the CPU will be explained. The actual code can be found at the end of this section. All the include libraries are indicated with the code.
 
 The code for managing the DPU kernels and tasks is programmed in the `main` function. An example of the structure of this fuction can be found in [DNNDK User Guide, page 51](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
 
@@ -571,11 +476,11 @@ The code for managing the DPU kernels and tasks is programmed in the `main` func
 
 Once the task has been created, a function is created to run image pre-processing, post-processing, DPU non-supported layers and inference.
 
-- **runInception_v1**
+- **runDNN**
 
 It is the void function where the images are prepared for the neural network and the inference is actually ran. This function is going to call several others that are the ones responsible for performing pre-processing, post-processing and execution of the DPU non-suported layers. An argument containing a pointer to the created task is needed by this function.
 
-- `LoadImageNames` is a void function that takes as argument a string with the path, within the target board, where the inference images are stored. It also takes a vector as an argument, which is going to fill up with the names of the images inside the inputed path.
+- `LoadImageNamesSolutions` is a void function that takes as argument a string with the path, where a file with the names of the inference images and the solution label are found. It takes two vectors as arguments, which are going to contain the image names and the solutions separatelly. The solutions are needed in order to evaluate the accuracy of the models when executed in the ZedBoard.
 
 First of all, in the function is important to check if the path is a valid directory path. The function `lstat()` is used for this matter, from the library `sys/stat.h`. This function returns a `stat` structure:
 
