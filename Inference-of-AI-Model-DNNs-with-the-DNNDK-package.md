@@ -10,8 +10,13 @@ Table of Contents
   - [cf_Inceptionv1](#cf_inceptionv1)
     - [Quantization of cf_Inceptionv1](#quantization-of-cf_inceptionv1)
     - [Compilation of cf_Inceptionv1](#compilation-of-cf_inceptionv1)
-    - [Programming the application for cf_inceptionv1](#programming-the-application-for-cf_inceptionv1)
-    - [Run the cf_inceptionv1 application in the ZedBoard](#run-the-cf_inceptionv1-application-in-the-zedboard)
+    - [Programming the application for cf_Inceptionv1](#programming-the-application-for-cf_inceptionv1)
+    - [Run the cf_Inceptionv1 application in the ZedBoard](#run-the-cf_inceptionv1-application-in-the-zedboard)
+  - [cf_Mobilenetv2](#cf_mobilenetv2)
+    - [Quantization of cf_Mobilenetv2](#quantization-of-cf_mobilenetv2)
+    - [Compilation of cf_Mobilenetv2](#compilation-of-cf_mobilenetv2)
+    - [Programming the application for cf_Mobilenetv2](#programming-the-application-for-cf_mobilenetv2)
+    - [Run the cf_Mobilenetv2 application in the ZedBoard](#run-the-cf_mobilenetv2-application-in-the-zedboard)
 - [TensorFlow DNN models](#tensorflow-dnn-models)
   - [tf_Inceptionv1](#tf_inceptionv1)
     - [Quantization of tf_Inceptionv1](#quantization-of-tf_inceptionv1)
@@ -46,7 +51,7 @@ This section gives a walkthrough some of the state of the art neural networks wi
 The first step to create an application for the Caffe inceptionv1 model is to download the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=cf_inceptionv1_imagenet_224_224_1.1.zip). The name of this model in the repository is `cf_inceptionv1_imagenet_224_224_3.16G_1.1`. This name indicates that the model uses the TensorFlow framework, `cf`, the name of the network itself, `inceptionv1`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `3.16G` and the version of Vitis-AI the network was trained for, `v1.1`.
 
 
-All the scripts, python and c++ needes to execute the tf_Inceptionv1 application are included in the repository.
+All the scripts, python and c++ needes to execute the cf_Inceptionv1 application are included in the repository.
 
 In this application the target device is a ZedBoard, therefore we are using the DNNDK v3.1 rather than Vitis-AI v1.1, which won't be a problem at all. (Vitis-AI v1.1 is the last Xilinx release for AI inference, but isn't compatible with arm32 processors). It is important to use this same exact pre-processing in the quantization and evaluation parts, as its the pre-processing implemented when training the DNNs. If you use a different pre-processing, the accuracy of your results will most likely drop.
 
@@ -210,7 +215,186 @@ The evaluation of the ZedBoard are shown in the following table, where they are 
 |Top1    |70.304          |41.1178         |
 |Top5    |89.7117         |65.4691         |
 
+------------------------------------------------------------------------------------
 
+### cf_Mobilenetv2
+
+The first step to create an application for the Caffe mobilenetv1 model is to download the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=cf_mobilenetv2_imagenet_224_224_1.1.zip). The name of this model in the repository is `cf_mobilenetv2_imagenet_224_224_0.59G_1.1`. This name indicates that the model uses the TensorFlow framework, `cf`, the name of the network itself, `mobilenetv2`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `0.59G` and the version of Vitis-AI the network was trained for, `v1.1`.
+
+
+All the scripts, python and C++ needes to execute the cf_Mobilenetv2 application are included in the repository.
+
+-----------------------------------------------------------------------------
+
+#### Quantization of cf_Mobilenetv2
+
+The quantization has not been performed as the DECENT tool generates an error with the Caffe model in our host machine. The `.zip` file downloaded in the AI Model-Zoo repository contains an already quantized model that is going to be used.
+
+-----------------------------------------------------------------------------
+
+#### Compilation of cf_Mobilenetv2
+
+The compilation process is performed with the DNNC tool, for which we create the following script.
+
+```
+#!/usr/bin/env bash
+
+net="mobilenet_v2"
+CPU_ARCH="arm32"
+DNNC_MODE="debug"
+dnndk_board="ZedBoard"
+dnndk_dcf="../../dcf/custom_zedboard.dcf"
+
+echo "Compiling Network ${net}"
+
+model_dir="quantized"
+output_dir="dnnc_output"
+
+DNNC=dnnc
+
+# Get DNNDK config info
+if [ ! -f /etc/dnndk.conf ]; then
+    echo "Error: Cannot find /etc/dnndk.conf"
+    exit 1
+else
+    tmp=$(grep "DNNDK_VERSION=" /etc/dnndk.conf)
+    dnndk_version=${tmp#DNNDK_VERSION=}
+    dnndk_version=${dnndk_version#v}
+    echo "DNNDK      : $dnndk_version"
+    echo "Board Name : $dnndk_board"
+    echo "DCF file   : $dnndk_dcf"
+fi
+
+if [ ! -d "$model_dir" ]; then
+    echo "Can not found directory of $model_dir"
+    exit 1
+fi
+
+[ -d "$output_dir" ] || mkdir "$output_dir"
+
+echo "CPU Arch   : $CPU_ARCH"
+echo "DNNC Mode  : $DNNC_MODE"
+echo "$(dnnc --version)"
+$DNNC   --prototxt=${model_dir}/deploy.prototxt    \
+       --caffemodel=${model_dir}/deploy.caffemodel \
+       --output_dir=${output_dir}                  \
+       --net_name=${net}                           \
+       --dcf=${dnndk_dcf}                          \
+       --mode=${DNNC_MODE}                         \
+       --cpu_arch=${CPU_ARCH}
+```
+
+When creating a ZedBoard application it is important to make sure the CPU Arch selected is `arm32`, otherwise the DPU model won't work. It is also important to specify where is your board `.dcf` file located. If you are using the Petalinux Xilinx image for ZedBoard, that can be downloaded [here](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge), you'll find this file in the `<dnndk_package_v3.1_directory>/host_x86/dcf/ZedBoard.dcf`. If you are using the custom project created in this guide, you can generate the `.dcf` file with the `DLet` tool as explained in section [DLet](dnndk-v3.1-package-workflow#dlet), in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow).
+
+There is an additional step to take care of, as the cf_Mobilenetv2 model has a bug reported in the [hackster.io page](https://www.hackster.io/AlbertaBeef/vitis-ai-1-1-flow-for-avnet-vitis-platforms-part-1-007b0e#toc-known-issues---mobilenet-14). In order to complile the quantized model, enter the following directory and delete the softmax layer shown below of the `deploy.prototxt` file.
+
+```
+$ cd <model-zoo_cf_mobilenetv2_download_directory>/quantized
+
+$ atom deploy.prototxt
+```
+
+Delete the following lines at the bottom of the file:
+
+```
+layer {
+   name: "prob"
+   type: "Softmax"
+   bottom: "417"
+   top: "prob"
+}
+```
+
+Proceed now to execute the compilation script, `sh dnnc_ZedBoard.sh`.
+
+```
+Compiling Network mobilenet_v2
+DNNDK      : 3.1
+Board Name : ZedBoard
+DCF file   : ../../dcf/custom_zedboard.dcf
+CPU Arch   : arm32
+DNNC Mode  : debug
+dnnc version v3.00
+DPU Target : v1.4.0
+Build Label: Aug  9 2019 05:23:25
+Copyright @2019 Xilinx Inc. All Rights Reserved.
+
+
+DNNC Kernel topology "mobilenet_v2_kernel_graph.jpg" for network "mobilenet_v2"
+DNNC kernel list info for network "mobilenet_v2"
+                               Kernel ID : Name
+                                       0 : mobilenet_v2
+
+                             Kernel Name : mobilenet_v2
+--------------------------------------------------------------------------------
+                             Kernel Type : DPUKernel
+                               Code Size : 0.32MB
+                              Param Size : 3.33MB
+                           Workload MACs : 601.55MOPS
+                         IO Memory Space : 0.79MB
+                              Mean Value : 104, 117, 123, 
+                              Node Count : 36
+                            Tensor Count : 37
+                    Input Node(s)(H*W*C)
+                                  263(0) : 224*224*3
+                   Output Node(s)(H*W*C)
+                                  417(0) : 1*1*1000
+```
+
+With this output we now know the name of the input and output boundary nodes of the DPU (`263` and `417` respectively), which we need to communicate the ZedBoard's CPU with the DPU, the name of the DPU kernel(`mobilenet_v2`) and in this case there is no CPU kernel reported. This is not true though as we deleted the softmax layer from the quantized model in order to compile, so now this layer has to be implemented in the CPU.
+
+-------------------------------------------------------------------------------------------
+
+#### Programming the application for cf_Mobilenetv2
+
+The application workflow follows the indications at [Application Workflow](dnndk-v3.1-package-workflow#application-workflow) in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Once the main workflow is created, the timer to measure inference execution and the management of a file to save the results has to be added.
+
+The workflow of the main application is the same as the one of the [tf_Inceptionv1](#programming-the-application-for-tf_inceptionv1) model. This model has two main differences:
+
+1. Image pre-processing
+
+The pre-processing of the images is indicated in the README.md file of the model. For cf_inceptionv1, the images are going to be resized to 256 by their smalles size, maintaing the aspect ratio (the other size has to be resized with the same proportion than the other size). A centre crop is then performed to the input size of this network, 224x224. The last step is to apply a mean value substraction to each layer of the BGR layers. The mean values are indicated in the README.md.
+
+2. Evaluation of the results in the ZedBoard
+
+The function used to print the top 5 predictions is now used to obtain the metrics for the precision. The code is very simple, and uses two counters, one for the top1 metric and another one for the top5, that are incremented for each iteration if the predictions have the correct solution as the top answer or in the top5 answers.
+
+
+
+#### Run the cf_inceptionv1 application in the ZedBoard
+
+Once the application has been programmed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `source`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Inceptionv1.
+
+The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
+
+```
+$ sudo scp -r ./Caffe_Inception_v1 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/DNNs
+```
+
+To execute the previous command, you have to previously establish a SSH connection with the board as explained in the subsection [SSH connection](software-installation#ssh-connection) of section [Software Installation](software-installation).
+
+Now, enter the copied folder in the ZedBoard through the SSH connection to the board and compile the application.
+
+```
+# cd Caffe_Inception_v1
+
+# make
+```
+
+A file is now created with the name of the network. To execute it, type in the following command:
+
+```
+./inception_v1
+```
+
+The evaluation of the ZedBoard are shown in the following table, where they are compared with the theoretical values of the model provided by Xilinx.
+
+|Accuracy|ImageNet metrics|ZedBoard metrics|
+|--------|----------------|----------------|
+|Top1    |70.304          |41.1178         |
+|Top5    |89.7117         |65.4691         |
+
+------------------------------------------------------------------------------------
 
 TensorFlow DNN models
 ---------------------
