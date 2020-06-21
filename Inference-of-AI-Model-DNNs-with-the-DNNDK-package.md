@@ -349,26 +349,22 @@ With this output we now know the name of the input and output boundary nodes of 
 
 The application workflow follows the indications at [Application Workflow](dnndk-v3.1-package-workflow#application-workflow) in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Once the main workflow is created, the timer to measure inference execution and the management of a file to save the results has to be added.
 
-The workflow of the main application is the same as the one of the [tf_Inceptionv1](#programming-the-application-for-tf_inceptionv1) model. This model has two main differences:
+The workflow of the main application is the same as the one of the [cf_Inceptionv1](#programming-the-application-for-cf_inceptionv1) model. This model has one main difference:
 
 1. Image pre-processing
 
-The pre-processing of the images is indicated in the README.md file of the model. For cf_inceptionv1, the images are going to be resized to 256 by their smalles size, maintaing the aspect ratio (the other size has to be resized with the same proportion than the other size). A centre crop is then performed to the input size of this network, 224x224. The last step is to apply a mean value substraction to each layer of the BGR layers. The mean values are indicated in the README.md.
-
-2. Evaluation of the results in the ZedBoard
-
-The function used to print the top 5 predictions is now used to obtain the metrics for the precision. The code is very simple, and uses two counters, one for the top1 metric and another one for the top5, that are incremented for each iteration if the predictions have the correct solution as the top answer or in the top5 answers.
+The pre-processing of the images is indicated in the README.md file of the model. For cf_inceptionv1, the images are going to be resized to 256 by their smalles size, maintaing the aspect ratio (the other size has to be resized with the same proportion than the other size). A centre crop is then performed to the input size of this network, 224x224. A mean value subtraction to each layer of the BGR layers is applied, as the mean values are indicated in the README.md. The last step is to scale the image to 0.00390625. For this model this last scale has not been performed as it modifies the size of the input image. Due to this, the model is not accurate when evaluated on the board.
 
 
 
-#### Run the cf_inceptionv1 application in the ZedBoard
+#### Run the cf_Mobilenetv2 application in the ZedBoard
 
-Once the application has been programmed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `source`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Inceptionv1.
+Once the application has been programmed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `source`, with the C++ code inside, and a makefile to compile the application in the ZedBoard. There is a copy of all of this network's application in the repository for cf_Mobilenetv2.
 
 The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
 ```
-$ sudo scp -r ./Caffe_Inception_v1 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/DNNs
+$ sudo scp -r ./Caffe_Mobilenetv2 root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/DNNs
 ```
 
 To execute the previous command, you have to previously establish a SSH connection with the board as explained in the subsection [SSH connection](software-installation#ssh-connection) of section [Software Installation](software-installation).
@@ -376,7 +372,7 @@ To execute the previous command, you have to previously establish a SSH connecti
 Now, enter the copied folder in the ZedBoard through the SSH connection to the board and compile the application.
 
 ```
-# cd Caffe_Inception_v1
+# cd Caffe_Mobilenetv2
 
 # make
 ```
@@ -384,15 +380,15 @@ Now, enter the copied folder in the ZedBoard through the SSH connection to the b
 A file is now created with the name of the network. To execute it, type in the following command:
 
 ```
-./inception_v1
+./mobilenet_v2
 ```
 
 The evaluation of the ZedBoard are shown in the following table, where they are compared with the theoretical values of the model provided by Xilinx.
 
 |Accuracy|ImageNet metrics|ZedBoard metrics|
 |--------|----------------|----------------|
-|Top1    |70.304          |41.1178         |
-|Top5    |89.7117         |65.4691         |
+|Top1    |65.27           |0               |
+|Top5    |86.43           |0               |
 
 ------------------------------------------------------------------------------------
 
