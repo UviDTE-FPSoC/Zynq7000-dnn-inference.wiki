@@ -187,59 +187,11 @@ The quantization has not been performed as the DECENT tool generates an error wi
 
 #### Compilation of cf_Mobilenetv2
 
-The compilation process is performed with the DNNC tool, for which we create the following script.
+The compilation process is performed with the DNNC tool, for which we create the following [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_mobilenetv2/dnnc_ZedBoard.sh).
 
-```
-#!/usr/bin/env bash
+When creating a ZedBoard application it is important to make sure the CPU Arch selected is `arm32`, otherwise the DPU model won't work. It is also important to specify where is your board `.dcf` file located. If you are using the custom project created in this guide, you can generate the `.dcf` file with the `DLet` tool as explained in section [DLet](dnndk-v3.1-package-workflow#dlet), in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow).
 
-net="mobilenet_v2"
-CPU_ARCH="arm32"
-DNNC_MODE="debug"
-dnndk_board="ZedBoard"
-dnndk_dcf="../../dcf/custom_zedboard.dcf"
-
-echo "Compiling Network ${net}"
-
-model_dir="quantized"
-output_dir="dnnc_output"
-
-DNNC=dnnc
-
-# Get DNNDK config info
-if [ ! -f /etc/dnndk.conf ]; then
-    echo "Error: Cannot find /etc/dnndk.conf"
-    exit 1
-else
-    tmp=$(grep "DNNDK_VERSION=" /etc/dnndk.conf)
-    dnndk_version=${tmp#DNNDK_VERSION=}
-    dnndk_version=${dnndk_version#v}
-    echo "DNNDK      : $dnndk_version"
-    echo "Board Name : $dnndk_board"
-    echo "DCF file   : $dnndk_dcf"
-fi
-
-if [ ! -d "$model_dir" ]; then
-    echo "Can not found directory of $model_dir"
-    exit 1
-fi
-
-[ -d "$output_dir" ] || mkdir "$output_dir"
-
-echo "CPU Arch   : $CPU_ARCH"
-echo "DNNC Mode  : $DNNC_MODE"
-echo "$(dnnc --version)"
-$DNNC   --prototxt=${model_dir}/deploy.prototxt    \
-       --caffemodel=${model_dir}/deploy.caffemodel \
-       --output_dir=${output_dir}                  \
-       --net_name=${net}                           \
-       --dcf=${dnndk_dcf}                          \
-       --mode=${DNNC_MODE}                         \
-       --cpu_arch=${CPU_ARCH}
-```
-
-When creating a ZedBoard application it is important to make sure the CPU Arch selected is `arm32`, otherwise the DPU model won't work. It is also important to specify where is your board `.dcf` file located. If you are using the Petalinux Xilinx image for ZedBoard, that can be downloaded [here](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge), you'll find this file in the `<dnndk_package_v3.1_directory>/host_x86/dcf/ZedBoard.dcf`. If you are using the custom project created in this guide, you can generate the `.dcf` file with the `DLet` tool as explained in section [DLet](dnndk-v3.1-package-workflow#dlet), in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow).
-
-There is an additional step to take care of, as the cf_Mobilenetv2 model has a bug reported in the [hackster.io page](https://www.hackster.io/AlbertaBeef/vitis-ai-1-1-flow-for-avnet-vitis-platforms-part-1-007b0e#toc-known-issues---mobilenet-14). In order to complile the quantized model, enter the following directory and delete the softmax layer shown below of the `deploy.prototxt` file.
+There is an additional step to take care of, as the cf_Mobilenetv2 model has a bug reported in the [hackster.io page](https://www.hackster.io/AlbertaBeef/vitis-ai-1-1-flow-for-avnet-vitis-platforms-part-1-007b0e#toc-known-issues---mobilenet-14). In order to compile the quantized model, enter the following directory and delete the softmax layer shown below of the `deploy.prototxt` file.
 
 ```
 $ cd <model-zoo_cf_mobilenetv2_download_directory>/quantized
@@ -294,7 +246,7 @@ DNNC kernel list info for network "mobilenet_v2"
                                   417(0) : 1*1*1000
 ```
 
-With this output we now know the name of the input and output boundary nodes of the DPU (`263` and `417` respectively), which we need to communicate the ZedBoard's CPU with the DPU, the name of the DPU kernel(`mobilenet_v2`) and in this case there is no CPU kernel reported. This is not true though as we deleted the softmax layer from the quantized model in order to compile, so now this layer has to be implemented in the CPU.
+With this output we now know the name of the input and output boundary nodes of the DPU (`263` and `417` respectively), which we need to communicate the ZedBoard's CPU with the DPU, the name of the DPU kernel(`mobilenet_v2`) and in this case there is no CPU kernel reported. This is not true though as we deleted the Softmax layer from the quantized model in order to compile, so now this layer has to be implemented in the CPU.
 
 -------------------------------------------------------------------------------------------
 
@@ -308,11 +260,15 @@ The workflow of the main application is the same as the one of the [cf_Inception
 
 The pre-processing of the images is indicated in the README.md file of the model. For cf_inceptionv1, the images are going to be resized to 256 by their smalles size, maintaing the aspect ratio (the other size has to be resized with the same proportion than the other size). A centre crop is then performed to the input size of this network, 224x224. A mean value subtraction to each layer of the BGR layers is applied, as the mean values are indicated in the README.md. The last step is to scale the image to 0.00390625. For this model this last scale has not been performed as it modifies the size of the input image. Due to this, the model is not accurate when evaluated on the board.
 
+A copy of the application's code is available in the [code section](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_mobilenetv2/Caffe_Mobilenet_v2/src/main.cc).
+
+If you prefer to skip the image pre-processing, you can use this [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_mobilenetv2/Caffe_Mobilenet_v2/src/main_RANDOMINPUT.cc) to enter random input data into the model.
+
 
 
 #### Run the cf_Mobilenetv2 application in the ZedBoard
 
-Once the application has been programmed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `source`, with the C++ code inside, and a makefile to compile the application in the ZedBoard. There is a copy of all of this network's application in the repository for cf_Mobilenetv2.
+Once the application has been programmed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `source`, with the C++ code inside, and a makefile to compile the application in the ZedBoard. There is a copy of this folder [here](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_mobilenetv2/Caffe_Mobilenet_v2).
 
 The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
@@ -344,6 +300,9 @@ The evaluation of the ZedBoard are shown in the following table, where they are 
 |Top5    |86.43           |0               |
 
 ------------------------------------------------------------------------------------
+
+
+
 
 TensorFlow DNN models
 ---------------------
