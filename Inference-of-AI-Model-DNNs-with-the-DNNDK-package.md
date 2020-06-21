@@ -480,7 +480,7 @@ Once the task has been created, a function is created to run image pre-processin
 
 It is the void function where the images are prepared for the neural network and the inference is actually ran. This function is going to call several others that are the ones responsible for performing pre-processing, post-processing and execution of the DPU non-suported layers. An argument containing a pointer to the created task is needed by this function.
 
-- `LoadImageNamesSolutions` is a void function that takes as argument a string with the path, where a file with the names of the inference images and the solution label are found. It takes two vectors as arguments, which are going to contain the image names and the solutions separatelly. The solutions are needed in order to evaluate the accuracy of the models when executed in the ZedBoard.
+- `LoadImageNames` is a void function that takes as argument a string with the path, where a file with the names of the inference images and the solution label are found. It takes two vectors as arguments, which are going to contain the image names and the solutions separatelly. The solutions are needed in order to evaluate the accuracy of the models when executed in the ZedBoard.
 
 First of all, in the function is important to check if the path is a valid directory path. The function `lstat()` is used for this matter, from the library `sys/stat.h`. This function returns a `stat` structure:
 
