@@ -951,7 +951,7 @@ If you want to execute the DNN with random inputs, use this [script](https://git
 
 #### Run the tf_Mobilenetv1 application in the ZedBoard
 
-Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Mobilenetv1.
+Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of athe folder [here](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v1_1.0/ZedBoard_mobilenet_v1).
 
 The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
@@ -994,15 +994,17 @@ DPU Task Execution time: 19465us
 #### tf_Mobilenet_v2
 The first step to create an application for the TensorFlow mobilenet_v1_1.4 model is to donwload the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=tf_mobilenetv2_1.4_imagenet_224_224_1.1.zip). The name of this model in the repository is `tf_mobilenetv2_1.4_imagenet_224_224_1.16G_1.1`. This name indicates that the model uses the TensorFlow framework, `tf`, the name of the network itself, `mobilenetv2_1.4`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `1.16G` and the version of Vitis-AI the network was trained for, `v1.1`.
 
+A copy of all the scripts used in this sub-section is available in this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4).
+
 -----------------------------------------------------------------------------
 
 #### Quantization of tf_Mobilenetv2
 
-The quantization of the model requires the pre-processing of the calibration images.
+The quantization of the model requires pre-processing for the calibration images. This task is done with the script [mobilenet_v2_input_fn.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/mobilenet_v2_input_fn.py), which calls all the required operations, and the script [mobilenet_v2_preprocessing.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/evaluate_quantized_graph.sh), which defines the functions used in the previous script.
 
-The pre-processing is indicated in the README.md file of the model. For tf_Mobilenetv2, the images are going to be crop from the central region to an 87.5% of the image  and resized with the `cv2.resize` function from `OpenCV`. This operation makes sure all input images are `224x224` pixels. Afterwards, bgr2rgb function is implemented, as the images are loaded in the BGR format by OpenCV. The last step is to apply normalization is applied to convert the images to `RGB` format and to make sure all the image layer values are in the -1 to 1 range.
+The pre-processing is indicated in the README.md file of the model. For tf_Mobilenetv2, the images are going to be crop from the central region to an 87.5% of the image  and resized with the `cv2.resize` function from `OpenCV`. This operation makes sure all input images are `224x224` pixels. Afterwards, bgr2rgb function is implemented, as the images are loaded in the BGR format by OpenCV, but the DNN model requies them to have the RGB format. The last step is to apply normalization to make sure all the image pixel values are in the -1 to 1 range.
 
-Once the pre-processing script is ready, a quantization script is going to be created, `decent_q.sh`. It is important to make sure the input and ouput node names are correctly indicated. To check these names, enter the tf_Mobilenetv2 directory downloaded from the model-zoo repository, enter the float folder and execute the following command.
+Once the pre-processing script is ready, a quantization script is going to be created, [decent_q.sh](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/decent_q.sh). It is important to make sure the input and ouput node names are correctly indicated. To check these names, enter the tf_Mobilenetv2 directory from the archive downloaded at the model-zoo repository, enter the float folder and execute the following command.
 
 ```
 $ cd float
@@ -1034,9 +1036,9 @@ INFO: Output:
   deploy_model: ./quantize_results/deploy_model.pb
 ```
 
-Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from section [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Copy the code to a python script in your tf_Mobilenetv2 model directory, and make sure the input_fn.py script call within the code has the correct name, which in this case should be `mobilenet_v1_input_fn.py`, rather than `inception_v1_input_fn.py`. Now, add to the beggining of your `mobilenet_v1_input_fn.py` the image pre-processing tasks.
+Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from section [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Copy the code to a python script in your tf_Mobilenetv2 model directory, and make sure the input_fn.py script call within the code has the correct name, which in this case should be `mobilenet_v1_input_fn.py`, rather than `inception_v1_input_fn.py`. Now, add to the beggining of your [mobilenet_v2_input_fn.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/mobilenet_v2_input_fn.py) the image pre-processing tasks for evaluation.
 
-You are now ready to call the evaluation of the frozen graph with the following script, `sh evaluate_frozen_graph.sh`:
+You are now ready to call the evaluation of the frozen graph with the following [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/evaluate_frozen_graph.sh), `sh evaluate_frozen_graph.sh`:
 
 ```
 Start Evaluation for 50 Batches...
@@ -1044,14 +1046,14 @@ Start Evaluation for 50 Batches...
 Accuracy: Top1: 0.6772000014781951, Top5: 0.8895999991893768
 ```
 
-Now, repeat the same proccess -for the quantization model, `sh evaluate_quantized_graph.sh`:
+Now, repeat the same proccess for the quantization model [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/evaluate_quantized_graph.sh), `sh evaluate_quantized_graph.sh`:
 
 ```
 Start Evaluation for 50 Batches...
 100% (50 of 50) |#############################################| Elapsed Time: 0:03:08 Time:  0:03:08
 Accuracy: Top1: 0.04439999930560589, Top5: 0.10119999915361405
 
-Just like for tf_Mobilenetv1, there is a considerable drop in accuracy. This time, it is neccesary to quantize to 16-bits to not have a significant loss in accuracy. Check section [Compilation of tf_Mobilenetv1](#compilation-of-tf_mobilenetv1) to see how to quantize to 12 adn 16-bits.
+Just like for tf_Mobilenetv1, there is a considerable drop in accuracy. This time, it is neccesary to quantize to 16-bits in order to avoid a significant loss in accuracy. Check section [Compilation of tf_Mobilenetv1](#compilation-of-tf_mobilenetv1) to see how to quantize to 12 or 16-bits.
 
 ```
 
@@ -1060,15 +1062,13 @@ Just like for tf_Mobilenetv1, there is a considerable drop in accuracy. This tim
 |Top1    |0.6772      |0.0444                |0.6460                 |0.6760                 |
 |Top5    |0.8896      |0.1012                |0.8604                 |0.8896                 |
 
-The drop in accuracy is again an issue of losing too much information with quantizing to 8-bits. Future releases of Vitis-AI will include fine-tuning for the quantization tool, which will enable quantizing to 8-bits without accuracy loss. As the DPU IP block uses 8-bit signed integers to represent its variables, the 16-bit accurate model cannot be used for the measurements of time.
-
-There is a problem with the image preprocesing that has produced a great decrease in accuracy.
+The drop in accuracy is again an issue due to the loss of too much information with 8-bits quantization. Future releases of Vitis-AI will include fine-tuning for the quantization tool, which will enable quantizing to 8-bits without accuracy loss. As the DPU IP block uses 8-bit signed integers to represent its variables, the 16-bit accurate model cannot be used for the measurements of time.
 
 -----------------------------------------------------------------------------
 
 #### Compilation of tf_Mobilenetv2
 
-The compilation process is performed with the DNNC tool.
+The compilation process is performed with the DNNC tool, running the [dnnc_ZedBoard.sh](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/dnnc_ZedBoard.sh) script with the command `sh dnnc_ZedBoard.sh`.
 
 ```
 Compiling Network mobilenet_v2
@@ -1122,13 +1122,15 @@ With this output we now know the name of the input and output boundary nodes of 
 
 #### Programming the application for tf_Mobilenetv2
 
-The application is created using the same APIs and functions than the [tf_Inceptionv1](#tf_inceptionv1) application.
+The application is created using the same APIs and functions than the [tf_Inceptionv1](#tf_inceptionv1) application. A copy of the code is available in this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/ZedBoard_mobilenet_v2/src/main.cc).
+
+If you want to execute the DNN model with random inputs, use this other [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/ZedBoard_mobilenet_v2/src/main_RANDOMINPUT.cc).
 
 -------------------------------------------------------------------------------
 
 #### Run the tf_Mobilenetv2 application in the ZedBoard
 
-Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Mobilenetv2.
+Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of the folder [here](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_mobilenet_v2_1.4/ZedBoard_mobilenet_v2).
 
 The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
