@@ -512,7 +512,7 @@ Once the task has been run, we need to get the output tensor to obtain the resul
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/Softmax_Ecuation.png)
 
-- Finally, create a function that shows you the top results of the cells and obtains the metrics of the top1 and top5 accuracy in the board. This can easily be done in a loop, retrieving the values of the cells with the highest predictions using the class [pair](http://www.cplusplus.com/reference/utility/pair/).
+- Finally, create a function that shows you the top results of the cells and obtains the metrics of the top1 and top5 accuracy in the board. This can easily be done in a loop, retrieving the values of the cells with the highest predictions using a vector filled with objects of the class [pair](http://www.cplusplus.com/reference/utility/pair/), which allows saving the cell values with their cell incex. Once all this pairs are in a vector, the fucntion `pairs.top()` allows returning in a loop the 5 top predictions. These predictions are compared with the correct solution for the image, incrementing the top1 counter when the top prediction is the correct solution, or incrementing the top5 counter when the solution is in one of the five most provable predictions. This counters are divided by the total number of images used in the inference iterations, obtaning the top1 and top5 metrics.
 
 -----------------------------------------------------
 
@@ -585,12 +585,16 @@ int main(void) {
 }
 ```
 
+A copy that implements all of this functionalities can be found in this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/ZedBoard_Inception_v1/src/main.cc).
+
+If you don't want to use actual images to calculate the execution time of the inference, you can use random inputs for the DNN as performed in this [script](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/ZedBoard_Inception_v1/src/main_RANDOMINPUT.cc).
+
 
 -------------------------------------------------------------------------------
 
 #### Run the tf_inceptionv1 application in the ZedBoard
 
-Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of all of this network's application in the repository for tf_Inceptionv1.
+Once the application has been programed, and the kernel of the DPU is ready, you still need to perform the [DPU Hybrid Compilation](dnndk-v3.1-package-workflow#dpu-hybrid-compilation), introduced in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The easiest way to do this is to create a folder for the network's application, and inside it create a folder named `model` with the DPU kernel inside, a folder named `souce`, with the C++ code inside, and a makefile to complile the application in the ZedBoard. There is a copy of the folder [here](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/ZedBoard_Inception_v1).
 
 The hybrid compilation is done at the board. Enter the directory that contains the folder with the network's application with the makefile and open a terminal. Execute the following commands.
 
