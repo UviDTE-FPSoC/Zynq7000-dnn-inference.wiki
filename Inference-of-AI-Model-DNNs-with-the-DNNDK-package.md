@@ -51,7 +51,7 @@ This section gives a walkthrough some of the state of the art neural networks wi
 The first step to create an application for the Caffe inceptionv1 model is to download the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=cf_inceptionv1_imagenet_224_224_1.1.zip). The name of this model in the repository is `cf_inceptionv1_imagenet_224_224_3.16G_1.1`. This name indicates that the model uses the TensorFlow framework, `cf`, the name of the network itself, `inceptionv1`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `3.16G` and the version of Vitis-AI the network was trained for, `v1.1`.
 
 
-All the scripts, python and c++ needes to execute the cf_Inceptionv1 application are included in the repository.
+All the scripts, python and c++ needes to execute the cf_Inceptionv1 application are included in the repository. You can check the folder with this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_inceptionv1).
 
 In this application the target device is a ZedBoard, therefore we are using the DNNDK v3.1 rather than Vitis-AI v1.1, which won't be a problem at all. (Vitis-AI v1.1 is the last Xilinx release for AI inference, but isn't compatible with arm32 processors). It is important to use this same exact pre-processing in the quantization and evaluation parts, as its the pre-processing implemented when training the DNNs. If you use a different pre-processing, the accuracy of your results will most likely drop.
 
@@ -175,7 +175,7 @@ The evaluation of the ZedBoard are shown in the following table, where they are 
 The first step to create an application for the Caffe mobilenetv1 model is to download the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=cf_mobilenetv2_imagenet_224_224_1.1.zip). The name of this model in the repository is `cf_mobilenetv2_imagenet_224_224_0.59G_1.1`. This name indicates that the model uses the TensorFlow framework, `cf`, the name of the network itself, `mobilenetv2`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `0.59G` and the version of Vitis-AI the network was trained for, `v1.1`.
 
 
-All the scripts, python and C++ needes to execute the cf_Mobilenetv2 application are included in the repository.
+All the scripts, python and C++ needed to execute the cf_Mobilenetv2 application are included in the repository. You can check the folder with this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_mobilenetv2).
 
 -----------------------------------------------------------------------------
 
@@ -315,7 +315,7 @@ This section gives a walkthrough some of the state of the art neural networks wi
 The first step to create an application for the TensorFlow inceptionv1 model is to download the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=tf_inceptionv1_imagenet_224_224_1.1.zip). The name of this model in the repository is `tf_inceptionv1_imagenet_224_224_3G_1.1`. This name indicates that the model uses the TensorFlow framework, `tf`, the name of the network itself, `inceptionv1`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `3G` and the version of Vitis-AI the network was trained for, `v1.1`.
 
 
-All the scripts, python and c++ needes to execute the tf_Inceptionv1 application are included in the repository.
+All the scripts, python and c++ needes to execute the tf_Inceptionv1 application are included in the repository. You can access the folder throught this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1).
 
 In this application the target device is a ZedBoard, therefore we are using the DNNDK v3.1 rather than Vitis-AI v1.1, which won't be a problem at all. (Vitis-AI v1.1 is the last Xilinx release for AI inference, but isn't compatible with arm32 processors). It is important to use this same exact pre-processing in the quantization and evaluation parts, as its the pre-processing implemented when training the DNNs. If you use a different pre-processing, the accuracy of your results will most likely drop.
 
@@ -323,63 +323,11 @@ In this application the target device is a ZedBoard, therefore we are using the 
 
 #### Quantization of tf_Inceptionv1
 
-The quantization of the model requires two main steps. First of all, the pre-processing of the calibration images, due to the fact that they are not pre-processed in the frozen graph. To do this task, we create two python scripts, one with the operations that are going to take place, and another one with the definition of the functions.
+The quantization of the model requires two main steps. First of all, the pre-processing of the calibration images, due to the fact that they are not pre-processed in the frozen graph. To do this task, we create two python scripts, one with the operations that are going to take place, [inception_v1_input_fn.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/inception_v1_input_fn.py), and another one with the definition of the functions, [inception_v1_preprocessing.py](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/inception_v1_preprocessing.py).
 
-```python
-from inception_v1_preprocessing import *
+The pre-processing of the images is indicated in the README.md file of the model. For tf_inceptionv1, the images are going to be croppped from the central region to an 87.5% of the image, and resized with the `cv2.resize` function from `OpenCV`. This operation makes sure all input images are `224x224` pixels. Afterwards, bgr2rgb function is implemented, as the images are loaded in the BGR format by OpenCV, but the DNN model requires them as RGB. The last step is to apply normalization to make sure all the image layer values of the image's pixels are in the -1 to 1 range.
 
-# calib_image_dir = "../../calibration_data/imagenet_images/"
-calib_image_dir = "/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Images/calibration_data/imagenet_images/"
-# calib_image_list = "../../calibration_data/imagenet_calib.txt"
-calib_image_list = "/media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/Inference_Images/calibration_data/imagenet_calib.txt"
-calib_batch_size = 1
-def calib_input(iter):
-  images = []
-  line = open(calib_image_list).readlines()
-  for index in range(0, calib_batch_size):
-    curline = line[iter * calib_batch_size + index]
-    calib_image_name = curline.strip()
-    image = cv2.imread(calib_image_dir + calib_image_name)
-    image = mean_image_subtraction(image)
-    image = central_crop(image, 0.875)
-    image = cv2.resize(image, (224, 224))
-    image = normalize(image)
-    images.append(image)
-  return {"input": images}
-```
-
-```python
-import cv2
-from sklearn import preprocessing
-
-def mean_image_subtraction(image):
-  B, G, R = cv2.split(image)
-  image = cv2.merge([R, G, B])
-  return image
-
-def central_crop(image, scale=1.0):
-  center_y = image.shape[0] / 2
-  center_x = image.shape[1] / 2
-  width_scaled = image.shape[1]*scale
-  height_scaled = image.shape[0]*scale
-
-  left_x = center_x - width_scaled / 2
-  right_x = center_x + width_scaled / 2
-  top_y = center_y - height_scaled / 2
-  bottom_y = center_y + height_scaled / 2
-
-  return image[int(top_y):int(bottom_y), int(left_x):int(right_x)]
-
-def normalize(image):
-  image=image/255.0
-  image=image-0.5
-  image=image*2
-  return image
-```
-
-The pre-processing of the images is indicated in the README.md file of the model. For tf_inceptionv1, the images are going to be crop from the central region to an 87.5% of the image  and resized with the `cv2.resize` function from `OpenCV`. This operation makes sure all input images are `224x224` pixels. Afterwards, bgr2rgb function is implemented, as the images are loaded in the BGR format by OpenCV. The last step is to apply normalization is applied to convert the images to `RGB` format and to make sure all the image layer values are in the -1 to 1 range.
-
-Once the pre-processing script is ready, a quantization script is going to be created, `decent_q.sh`. It is important to make sure the input and ouput node names are correctly indicated. To check these names, enter the inception_v4 directory downloaded from the model-zoo repository, enter the float folder and execute the following command.
+Once the pre-processing script is ready, a quantization script is going to be created, [decent_q.sh](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/TensorFlow/tf_inception_v1/decent_q.sh). It is important to make sure the input and output node names are correctly indicated. To check these names, enter the inception_v1 directory created with the downloaded archive from the model-zoo repository, enter the float folder and execute the following command.
 
 ```
 cd float
@@ -387,7 +335,7 @@ cd float
 decent_q inspect --input_frozen_graph inception_v1_inference.pb
 ```
 
-One posibility for both the input and the output node is found.
+One possibility for both the input and the output node is found.
 
 ```
 Op types used: 297 Const, 231 Identity, 58 Conv2D, 57 FusedBatchNorm, 57 Relu, 13 MaxPool, 9 ConcatV2, 2 Reshape, 1 AvgPool, 1 BiasAdd, 1 Placeholder, 1 Shape, 1 Softmax, 1 Squeeze
@@ -396,21 +344,7 @@ Found 1 possible inputs: (name=input, type=float(1), shape=[?,224,224,3])
 Found 1 possible outputs: (name=InceptionV1/Logits/Predictions/Reshape_1, op=Reshape)
 ```
 
-With this information, create the quantization script, making sure you input the correct image sizes, node names and frozen graph input.
-
-```
-decent_q quantize \
-  --input_frozen_graph ./float/inception_v1_inference.pb \
-  --input_nodes input \
-  --input_shapes ?,224,224,3 \
-  --output_nodes InceptionV1/Logits/Predictions/Reshape_1 \
-  --input_fn inception_v1_input_fn.calib_input \
-  --method 1 \
-  --gpu 0 \
-  --calib_iter 100 \
-```
-
-Run the quantization script, `sh decent_q.sh`, which should print this output if properly executed.
+With this information, create the quantization script, making sure you input the correct image sizes, node names and frozen graph input. Afterwards, run the quantization script, `sh decent_q.sh`, which should print this output if properly executed.
 
 ```
 INFO: Checking Float Graph...
@@ -427,37 +361,7 @@ INFO: Output:
   deploy_model: ./quantize_results/deploy_model.pb
 ```
 
-Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from subsection [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) at page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). Now, add to the beggining of your `inception_v1_input_fn.py` the following code needed for the evaluation.
-
-```python
-from inception_v3_preprocessing import *
-
-def eval_input(iter, eval_image_dir, eval_image_list, class_num, eval_batch_size):
-  images = []
-  labels = []
-  line = open(eval_image_list).readlines()
-  for index in range(0, eval_batch_size):
-    curline = line[iter * eval_batch_size + index]
-    [image_name, label_id] = curline.split(' ')
-    image = cv2.imread(eval_image_dir + image_name)
-    image = mean_image_subtraction(image)
-    image = central_crop(image, 0.875)
-    image = cv2.resize(image, (224, 224))
-    #image = cv2.normalize(image, image, 0, 1, cv2.NORM_MINMAX, cv2.CV_32FC3)
-    image = normalize(image)
-    images.append(image)
-    labels.append(int(label_id) + 1)
-  lb = preprocessing.LabelBinarizer()
-  lb.fit(range(0, class_num))
-  labels = lb.transform(labels)
-  return {"input": images, "labels": labels}
-
-# calib_image_dir = "../../calibration_data/imagenet_images/"
-...
-
-```
-
-This step includes the same image pre-processing used for quantization to the images used for evaluation. You are now ready to call the evaluation of the frozen graph with the following script. The evaluation is performed with 2500 images.
+Once the quantization model has been correctly created, we are going to evaluate both the frozen and quantized models and compare the loss in accuracy. To do this we use the evaluation script from subsection [Output and Evaluation](dnndk-v3.1-package-workflow#output-and-evaluation) at page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow). The `inception_v1_input_fn.py` script includes a function to perform the image pre-processing of the evaluation script. You are now ready to call the evaluation of the frozen graph with the following script. The evaluation is performed with 2500 images.
 
 ```
 #!/bin/sh
