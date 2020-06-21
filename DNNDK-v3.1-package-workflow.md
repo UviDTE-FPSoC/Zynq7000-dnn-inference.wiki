@@ -14,7 +14,7 @@ Table of Contents
     - [Freeze the network](#freeze-the-network)
     - [Calibration dataset and input function](#calibration-dataset-and-input-function)
     - [Tensorflow Quantization](#tensorflow-quantization)
-    - [Output and evaluation](#output-and-evaluation)
+    - [Output and Evaluation](#output-and-evaluation)
     - [Dump quantize simulation results](#dump-quantize-simulation-results)
 - [Network Compilation](#network-compilation)
   - [DLet](#dlet)
@@ -230,7 +230,7 @@ The output of this command would give you a name you can use to fill up the `inp
 
 #### Calibration dataset and input function
 
-The calibration dataset can be obtaind as explained at the end of section [Network Deployment of DNNDK host examples](inference-of-dnns-with-the-dnndk-package#network-deployment-of-dnndk-host-examples) at the [Inference of DNNs with the DNNDK package](inference-of-dnns-with-the-dnndk-package) page.
+The calibration dataset can be obtained as explained at the end of section [Network Deployment of DNNDK host examples](inference-of-dnns-with-the-dnndk-package#network-deployment-of-dnndk-host-examples) at the [Inference of DNNs with the DNNDK package](inference-of-dnns-with-the-dnndk-package) page.
 
 The `input_fn` field of the quantization tool should take a `int` object as input, indicating the calibration step number, and should return a dict`(placeholder_name, numpy.Array)` object for each call, which is fed into the model's placeholder nodes when running inference. The shape of numpy.array should be consistent with the placeholders.
 The pseudo code example looks like below:
@@ -286,138 +286,16 @@ These are the main fields that have to be covered in order to perfor the quantiz
 
 
 
-#### Output and evaluation for TensorFlow
+#### Output and evaluation
 
 Once quantization is succesfull, two files are generated in the `output_dir`.
 
 - `deploy_model.pb`. Quantized model to later use with the compilation tool.
 - `quantized_eval_model.pb`. Enables evaluation of the quantized model.
 
-Once quantization is done, an evaluation of the frozen and quantized model can be performed in order to compare the loss in accuracy. This same evaluation could be done in the case of pruning the model. To evaluate the model, we are going to use the python script provided by the DNNDK v3.1 package, which is now shown. In this case we display the script of the inceptionv1 example, but the resnet50 example has the same evaluation script. This script could be used for any other tensorflow model.
+Once quantization is done, an evaluation of the frozen and quantized model can be performed in order to compare the loss in accuracy. This same evaluation could be done in the case of pruning the model. To evaluate the model, we are going to use the python script provided by the DNNDK v3.1 package, in the directory `<dnndk-v3.1-package_download_directory>/host_x86/models/tensorflow/resnet_v1_50`. The name of the file that performs the evaluation is `resnet_v1_50_eval.py`. This file can be used with all the models you want to evaluate, as all the parameters the file requires are entered when executing the file. Several examples to call this script can be found in the [Inference of AI Model DNNs with the DNNDK package](inference-of-ai-model-dnns-with-the-dnndk-package) page of the wiki, in the [TensorFlow](inference-of-ai-model-dnns-with-the-dnndk-package#tensorflow) section.
 
-```python
-"""
-Inception_v1 Evaluation Script
-"""
-import os
-import argparse
-import sys
-import tensorflow as tf
-from progressbar import ProgressBar
-from inception_v1_input_fn import eval_input
-from tensorflow.contrib import decent_q
-
-FLAGS = None
-
-
-def inception_v1_eval(input_graph_def, input_node, output_node):
-  """Evaluate classification network graph_def's accuracy, need evaluation dataset"""
-  tf.import_graph_def(input_graph_def, name='')
-
-  # Get input tensors
-  input_tensor = tf.get_default_graph().get_tensor_by_name(input_node + ':0')
-  input_labels = tf.placeholder(tf.float32, shape=[None, FLAGS.class_num])
-
-  # Calculate accuracy
-  output = tf.get_default_graph().get_tensor_by_name(output_node + ':0')
-  prediction = tf.reshape(output, [FLAGS.batch_size, FLAGS.class_num])
-  correct_labels = tf.argmax(input_labels, 1)
-  top1_prediction = tf.nn.in_top_k(prediction, correct_labels, k=1)
-  top5_prediction = tf.nn.in_top_k(prediction, correct_labels, k=5)
-  top1_accuracy = tf.reduce_mean(tf.cast(top1_prediction, 'float'))
-  top5_accuracy = tf.reduce_mean(tf.cast(top5_prediction, 'float'))
-
-  # Start evaluation
-  print("Start Evaluation for {} Batches...".format(FLAGS.eval_batches))
-  with tf.Session() as sess:
-    progress = ProgressBar()
-    top1_sum_acc = 0
-    top5_sum_acc = 0
-    for iter in progress(range(0, FLAGS.eval_batches)):
-      input_data = eval_input(iter, FLAGS.eval_image_dir, FLAGS.eval_image_list,
-                              FLAGS.class_num, FLAGS.batch_size)
-      images = input_data['input']
-      labels = input_data['labels']
-      feed_dict = {input_tensor: images, input_labels: labels}
-      top1_acc, top5_acc = sess.run([top1_accuracy, top5_accuracy], feed_dict)
-      top1_sum_acc += top1_acc
-      top5_sum_acc += top5_acc
-  final_top1_acc = top1_sum_acc / FLAGS.eval_batches
-  final_top5_acc = top5_sum_acc / FLAGS.eval_batches
-  print("Accuracy: Top1: {}, Top5: {}".format(final_top1_acc, final_top5_acc))
-
-
-def main(unused_argv):
-  os.environ["CUDA_VISIBLE_DEVICES"] = FLAGS.gpu
-  input_graph_def = tf.Graph().as_graph_def()
-  input_graph_def.ParseFromString(
-      tf.gfile.FastGFile(FLAGS.input_frozen_graph, "rb").read())
-  inception_v1_eval(input_graph_def, FLAGS.input_node, FLAGS.output_node)
-
-
-if __name__ == "__main__":
-  parser = argparse.ArgumentParser()
-  parser.add_argument(
-      '--input_frozen_graph',
-      type=str,
-      default='frozen_inception_v1.pb',
-      help='frozen pb file.')
-  par4er.add_argument(
-      '--input_node', type=str, default='input', help='input node.')
-  parser.add_argument(
-      '--output_node',
-      type=str,
-      default='InceptionV1/Logits/Predictions/Reshape_1',
-      help='output node.')
-  parser.add_argument(
-      '--class_num', type=int, default=1001, help='number of classes.')
-  parser.add_argument(
-      '--eval_batches',
-      type=int,
-      default=1000,
-      help='number of total batches for evaluation.')
-  parser.add_argument(
-      '--batch_size', type=int, default=50, help='number of batch size.')
-  parser.add_argument(
-      '--eval_image_dir',
-      type=str,
-      default="/home/shengxiao/dataset/imagenet_image/val_resize_256/",
-      help='evaluation image directory.')
-  parser.add_argument(
-      '--eval_image_list',
-      type=str,
-      default="/home/shengxiao/dataset/imagenet_image/val.txt",
-      help='evaluation image list file.')
-  parser.add_argument('--gpu', type=str, default='0', help='gpu device id.')
-  FLAGS, unparsed = parser.parse_known_args()
-  tf.app.run(main=main, argv=[sys.argv[0]] + unparsed)
-```
-
-This script also uses a function from the `input_fn.py` file:
-
-```python
-from inception_v1_preprocessing import *
-
-def eval_input(iter, eval_image_dir, eval_image_list, class_num, eval_batch_size):
-  images = []
-  labels = []
-  line = open(eval_image_list).readlines()
-  for index in range(0, eval_batch_size):
-    curline = line[iter * eval_batch_size + index]
-    [image_name, label_id] = curline.split(' ')
-    image = cv2.imread(eval_image_dir + image_name)
-    image = central_crop(image, 224, 224)
-    image = mean_image_subtraction(image, MEANS)
-    image = normalize(image)
-    images.append(image)
-    labels.append(int(label_id) + 1)
-  lb = preprocessing.LabelBinarizer()
-  lb.fit(range(0, class_num))
-  labels = lb.transform(labels)
-  return {"input": images, "labels": labels}
-```
-
-These second script is used to perform the image preprocessing at the evaluation stage. The script shown belongs to the Inceptionv1 host example of the DNNDK v3.1 package.
+This script also uses a function from the `input_fn.py` file, as it needs the images to be preprocessed.
 
 
 
