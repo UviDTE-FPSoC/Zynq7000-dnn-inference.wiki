@@ -3,7 +3,7 @@ This section tends to explain how a custom application has to be created and con
 Table of Contents
 -----------------
 - [Download a pretrained model](#download-a-pretrained-model)
-- [Download calibration and evaluation images](#download-calibration-and-evalutation-images)
+- [Download calibration and evaluation images](#download-calibration-and-evaluation-images)
 - [Prepare test dataset for target board](#prepare-test-dataset-for-target-board)
 - [Network Compression](#network-compression)
   - [Caffe workflow](#caffe-workflow)
