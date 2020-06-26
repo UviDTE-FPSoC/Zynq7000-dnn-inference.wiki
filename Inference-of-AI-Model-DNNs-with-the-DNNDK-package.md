@@ -43,7 +43,7 @@ Table of Contents
 
 Caffe DNN models
 ----------------
-This section gives a walkthrough some of the state of the art neural networks with the Caffe framework.
+This section gives a walk through some of the state of the art neural networks with the Caffe framework.
 
 
 ### cf_Inceptionv1
@@ -51,7 +51,7 @@ This section gives a walkthrough some of the state of the art neural networks wi
 The first step to create an application for the Caffe inceptionv1 model is to download the pre-trained model [here](https://www.xilinx.com/bin/public/openDownload?filename=cf_inceptionv1_imagenet_224_224_1.1.zip). The name of this model in the repository is `cf_inceptionv1_imagenet_224_224_3.16G_1.1`. This name indicates that the model uses the TensorFlow framework, `cf`, the name of the network itself, `inceptionv1`, the dataset it was trained with, `imagenet`, the size of the images it was trained with, `224x224`, the computation of the model (how many GPOS per image), `3.16G` and the version of Vitis-AI the network was trained for, `v1.1`.
 
 
-All the scripts, python and c++ needes to execute the cf_Inceptionv1 application are included in the repository. You can check the folder with this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_inceptionv1).
+All the scripts, python and c++ needed to execute the cf_Inceptionv1 application are included in the repository. You can check the folder with this [link](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/tree/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_inceptionv1).
 
 In this application the target device is a ZedBoard, therefore we are using the DNNDK v3.1 rather than Vitis-AI v1.1, which won't be a problem at all. (Vitis-AI v1.1 is the last Xilinx release for AI inference, but isn't compatible with arm32 processors). It is important to use this same exact pre-processing in the quantization and evaluation parts, as its the pre-processing implemented when training the DNNs. If you use a different pre-processing, the accuracy of your results will most likely drop.
 
