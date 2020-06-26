@@ -630,7 +630,7 @@ There is a newer tool from Xilinx to work with Deep Neural Network inference on 
 
 This means that to work with ZedBoard the only option is using the latest release of the DNNDK, version 3.1. The installation of this tool and execution of the first examples is carried out following the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
 
-**In order to install the DNNDK package in ZedBoard, it is necesary to have completed the section [Petalinux project configuration to run Deep Neural Networks](petalinux-project-configuration-to-run-deep-neural-networks)**.
+**In order to install the DNNDK package in ZedBoard, it is necessary to have completed the section [Petalinux project configuration to run Deep Neural Networks](petalinux-project-configuration-to-run-deep-neural-networks)**.
 
 
 
@@ -685,7 +685,7 @@ cd /<dnndk_v3.1_extraction_directory>/host_x86
 sudo ./install.sh
 ```
 
-Finally, mount the SD card as indicated [here](https://github.com/UviDTE-FPSoC/Zynq7000-examples/tree/master/SD-operating-system/PetaLinux/2019.2#boot-petalinux-image-on-hardware-with-an-sd-card), sections `Create SD card partitions`, `Configure PetaLinux to boot with SD card` and `Boot PetaLinux image on Hardware with SD card`.
+Finally, mount the SD card as indicated [here](#boot-petalinux-image-on-hardware-with-an-sd-card), sections `Create SD card partitions`, `Configure PetaLinux to boot with SD card` and `Boot PetaLinux image on Hardware with SD card`.
 
 
 
@@ -793,7 +793,7 @@ After installing the DNNDK ZedBoard package in the board, there is several examp
 
 - **Resnet50**: The resnet50 example has been created in C++. In the directory `# ~/xilinx-dnndk-v3.1/ZedBoard/samples/resnet50` there is two folders and a *Makefile*. The makefile is neccesary to create the executable of the model, which is going to have the same name as the model. The *Makefile* is executed with the `make` command. In the `model` folder, there is the DPU model of the used DNN. This file can be created with the DNNDK libraries that can be used in the host machine. In the folder `src`, there is the C++ code for the processor that actually manages the DPU and processor kernels, loads the images, and executes the application. Here is where it is possible to implement in the ZedBoard CPU the execution of DNN layers the DPU has no support for, such as the `softmask` layer.
 
-In order to run this example, execute this lines in a linux console of your host machine connected to the board through ssh. There is a guide on how to stablish this type of conection [here](https://github.com/UviDTE-FPSoC/Zynq7000-examples/tree/master/SD-operating-system/PetaLinux/2019.2#configure-ip-to-connect-to-the-board), in section **SHH connection**.
+In order to run this example, execute this lines in a linux console of your host machine connected to the board through ssh. There is a guide on how to stablish this type of conection [here](#ssh-connection), in section **SHH connection**.
 
 Once the connection has been established, run the following commands in the board through this connection.
 
