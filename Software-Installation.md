@@ -2,6 +2,8 @@ This guide is created to walk you through the installation process of all the re
 
 The guide is divided in three main parts, which include the installation of the Vivado SDK and the configuration of a simple PetaLinux project that can be booted from the board with a SD card. It is important to note that the versions for PetaLinux and Vivado SDK should be the same. We will be working with version 2019.2 in this guide. The last part consists on the installation of the DNNDK v3.1 package both in the host machine and the ZedBoard.
 
+**1. Previous to the configuration of the PetaLinux project, in the section below, you have to create a `.xsa` file following the instructions in the [FPSoC hardware description project](fpsoc-hardware-description-project) page. If you don want to build the project by your own, there is a copy of the `.xsa` file you need in this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/hardware_description_file-Vivado).
+
 **2. In order to install the DNNDK package in ZedBoard, it is necesary to have completed the section [Petalinux project configuration to run Deep Neural Networks](petalinux-project-configuration-to-run-deep-neural-networks)**.
 
 Table of Contents
