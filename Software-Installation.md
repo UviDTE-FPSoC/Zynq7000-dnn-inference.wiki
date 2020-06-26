@@ -21,7 +21,7 @@ Table of Contents
     - [Source PetaLinux Tools](#source-petalinux-tools)
     - [Creating a Project with the Board Support Package](#creating-a-project-with-the-board-support-package)
     - [Hardware Configuration](#hardware-configuration)
-    - [Importing Hardware Configuration](#importing-hardware-configuration)
+    - [Import Hardware Configuration](#import-hardware-configuration)
     - [Build a system image](#build-a-system-image)
     - [Generate the boot image](#generate-the-boot-image)
     - [Create the SD card partitions](#create-the-sd-card-partitions)
@@ -274,7 +274,7 @@ In our case, this directory would be:
 
 
 
-#### Importing Handware Configuration
+#### Import Hardware Configuration
 From the PetaLinux project directory, run the following comand, giving the path to the .xsa file.
 
 > petalinux-config --get-hw-description=<path-to-directory-containing-hardware description-file>
