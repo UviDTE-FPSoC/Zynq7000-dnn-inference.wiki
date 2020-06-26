@@ -34,7 +34,7 @@ Open the Vivado tool. One easy way to do this in Ubuntu 18.04 LTS would be to op
 - Give a name to your project, for example *ZedBoard_DPU_2019_2*. Select a directory to save the project at. In this, case the directory doesn't have to be saved to any special location.
 - Select an RTL Project
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/RTLProject.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/RTLProject.png)
 
 - Click next in the `Add Sources` and `Add Constraints` windows.
 - In the `Default Part` window, select the boards option and look for *ZedBoard* in the 'Search' menu, as shown in the image. Once you have selected ZedBoard, click next.
