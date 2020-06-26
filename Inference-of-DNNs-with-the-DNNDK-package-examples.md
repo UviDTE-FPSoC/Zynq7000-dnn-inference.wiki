@@ -19,14 +19,13 @@ Network Deployment of DNNDK host examples
 -----------------------------------------
 There are two stages for developing deep learning applications, training and inference. The training
 stage is used to design a neural network for a specific task (such as image classification) using a huge amount of training data. The inference stage involves the deployment of the previously designed neural network to handle new input data not seen during the training stage.
-The DNNDK toolchain provides an innovative workflow to efficiently deploy deep learning inference
-applications on the DPU.
+The DNNDK tool chain provides an innovative workflow to efficiently deploy deep learning inference applications on the DPU.
 
-In ths secction we guide you throught the creation of an inference application, having an already trained model. In this case we use the already existing models in the `/<dnndk-package-download directory>/xilinx_dnndk_v3.1/host/models/` directory, both for `Caffe` and `TensorFlow` frameworks. The steps followed to generate the application are now listed down.
+In this section we guide you through the creation of an inference application, having an already trained model. In this case we use the already existing models in the `/<dnndk-package-download directory>/xilinx_dnndk_v3.1/host/models/` directory, both for `Caffe` and `TensorFlow` frameworks. The steps followed to generate the application are now listed down.
 
 The examples the DNNDK package provides cannot be executed in the custom created PetaLinux project of this repository. They are compiled to use with a ZedBoard image Xilinx provides [here](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge). To mount this ZedBoard image on the SD card, go tho the [DNNDK v3.1 User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf) section **Flash the OS Image to the SD Card** at page 17.
 
-1. Compress the neural network model. This is a method to reduce the size of the network by executing pruning or quantization. Pruning consists in modifying the weights that have very close to zero with a zero. This means less network conections are going to be executed during inference, reducing the computational needs to run the models. Quantization, on the other hand, modifies the weight, biases and activation bit width of the models from a 32-bit floating point to fixed point datatype. When working with FPGA, this datatype can be custom made, and according to several studies the bit width could go down to almost 5-bits with no accuracy loss of the DNN. In this case, as the DPU internal variables are represented with signed 8-bit integers, quantization has to be performed to 8-bit width. Both of this operations have the capability of highly reducing the memory space needed to execute a DNN while barely reducing the efficiency.
+1. Compress the neural network model. This is a method to reduce the size of the network by executing pruning or quantization. Pruning consists in modifying the weights that have very close to zero with a zero. This means less network connections are going to be executed during inference, reducing the computational needs to run the models. Quantization, on the other hand, modifies the weight, biases and activation bit width of the models from a 32-bit floating point to fixed point datatype. When working with FPGA, this datatype can be custom made, and according to several studies the bit width could go down to almost 5-bits with no accuracy loss of the DNN. In this case, as the DPU internal variables are represented with signed 8-bit integers, quantization has to be performed to 8-bit width. Both of this operations have the capability of highly reducing the memory space needed to execute a DNN while barely reducing the efficiency.
 
 > NOTE: The pruning tool is not supported in the DNNDK v3.1 open source release, and a license is needed to try the pruning tool.
 
@@ -45,7 +44,7 @@ The execution of all the examples needs a calibration data set of 100 to 1000 im
 
 def main():
 
-    # Open the file for writing and create it if it doewn't exist
+    # Open the file for writing and create it if it doesn't exist
     f = open("imagenet_calib.txt","w+")
 
     # Write the name of the images from 1 to 1000
@@ -74,17 +73,17 @@ if __name__== "__main__":
     main()
 ```
 
-You can copy this text to a `<name_of_the_file>.py` file and create the `imagenet_calib.txt` file by runing the command `python <name_of_the_file>.py` in the terminal.
+You can copy this text to a `<name_of_the_file>.py` file and create the `imagenet_calib.txt` file by running the command `python <name_of_the_file>.py` in the terminal.
 
-To download both the validation data list and training data list for both imagenet datasets, with lists containig the labels, is using the script [here](https://github.com/BVLC/caffe/blob/master/data/ilsvrc12/get_ilsvrc_aux.sh).
+To download both the validation data list and training data list for both imagenet datasets, with lists containing the labels, is using the script [here](https://github.com/BVLC/caffe/blob/master/data/ilsvrc12/get_ilsvrc_aux.sh).
 
 
 
 ### TensorFlow version of resnet_v1_50
 
-This section guides you through the compression and compilation process of an inference application for a `resnet_v1_50` model in the TensorFlow framework. We will be using the already existing scripts in the `/<xilinx-dnndk-v3.1-download_directory/xilinx_dnndk_v3.1/host/models/TensoFlow/resnet_v1_50` directory. This example follows the steps of the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). The actual creation of each of the scripts needed will be explained with detail in section [Network Deployment of DNN pre trained model](#network-deployment-of-dnn-pre-trained-model).
+This section guides you through the compression and compilation process of an inference application for a `resnet_v1_50` model in the TensorFlow framework. We will be using the already existing scripts in the `/<xilinx-dnndk-v3.1-download_directory/xilinx_dnndk_v3.1/host/models/TensoFlow/resnet_v1_50` directory. This example follows the steps of the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
 
-This example's directory contains several scripts. First of all it has the pre-trained model of resnet_v1_50 in the `float_graph` folder. The files within this folder are used by the `freeze_graph.sh` to generate the `.pb` file used as imput of the quantization tool. This file's content is now displayed.
+This example's directory contains several scripts. First of all it has the pre-trained model of resnet_v1_50 in the `float_graph` folder. The files within this folder are used by the `freeze_graph.sh` to generate the `.pb` file used as input of the quantization tool. This file's content is now displayed.
 
 ```
 #!/bin/sh
@@ -127,7 +126,7 @@ $ sh freeze_graph.sh
 
 #### Prepare floating point frozen model and dataset for resnet50 example
 
-The image pre-processing is not included in the `.pb` output of the frozen graph. The application is going to need this pre-processing though, therefore it is included in the `resnet_v1_50_input_fn.py` python script. This script crops the images to a `224x224` size and performs mean_image_substraction.
+The image pre-processing is not included in the `.pb` output of the frozen graph. The application is going to need this pre-processing though, therefore it is included in the `resnet_v1_50_input_fn.py` python script. This script crops the images to a `224x224` size and performs mean_image_subtraction.
 
 ```python
 from resnet_v1_50_preprocessing import *
@@ -167,7 +166,7 @@ def calib_input(iter):
   return {"input": images}
 ```
 
-The crop and mean_image_substraction funcitons are defined in the `resnet_v1_50_preprocessing.py` script.
+The crop and mean_image_subtraction functions are defined in the `resnet_v1_50_preprocessing.py` script.
 
 ```python
 import cv2
@@ -208,7 +207,7 @@ To run quantization, execute the `decent_q.sh` script with the decent conda envi
 sh decent_q.sh
 ```
 
-This script configures the quantization tool, indicating the previously created frozen graph as an input, with the image size after the preprocessing and the input_fn file that creates the preprocesing of the images.
+This script configures the quantization tool, indicating the previously created frozen graph as an input, with the image size after the pre-processing and the input_fn file that creates the pre-procesing of the images.
 
 ```
 decent_q quantize \
@@ -230,7 +229,7 @@ Executing this file though will generate an error if you have downloaded images 
 To avoid this problem follow these steps.
 
 - In the `resnet_v1_50_input_fn.py` you have selected a batch size of 50, and in the `decent_q.sh`, a number of 10 calibration iterations. This means that you need a total of 500 images to calibrate the model.
-- Go to the images list created with the python script shown in section [Network Deployment of DNNDK host examples](#network-deployment-of-dnndk-host-examples), and erase the names wiht the numbers `87, 157, 188, 199, 436, 504`. This way you will ensure that the first 500 images of the list are big enough.
+- Go to the images list created with the python script shown in section [Network Deployment of DNNDK host examples](#network-deployment-of-dnndk-host-examples), and erase the names with the numbers `87, 157, 188, 199, 436, 504`. This way you will ensure that the first 500 images of the list are big enough.
 - If you want to use more images for you calibration, check that all the images have a size bigger than `224x224`.
 - Execute the quantization tool, `sh decent_q.sh`.
 
@@ -377,7 +376,7 @@ The result files would be a .elf kernel, `resnet_v1_50_0`, to deploy in the DPU,
 
 ### TensorFlow version of inception_v1
 
-This section guides you through the steps to quantize and compile `inception_v1` model in the TensorFlow framework. We will be using the already existing scripts in the `/<xilinx-dnndk-v3.1-download_directory/xilinx_dnndk_v3.1/host/models/TensoFlow/resnet_v1_50` directory. This example follows the steps of the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf). The actual creation of each of the scripts needed will be explained with detail in section [Network Deployment of DNN pre trained model](#network-deployment-of-dnn-pre-trained-model).
+This section guides you through the steps to quantize and compile `inception_v1` model in the TensorFlow framework. We will be using the already existing scripts in the `/<xilinx-dnndk-v3.1-download_directory/xilinx_dnndk_v3.1/host/models/TensoFlow/resnet_v1_50` directory. This example follows the steps of the [DNNDK User Guide](https://www.xilinx.com/support/documentation/sw_manuals/ai_inference/v1_6/ug1327-dnndk-user-guide.pdf).
 
 This example's directory contains several scripts. First of all it has the pre-trained model of inception_v1 in the `float_graph` folder. The files within this folder are used by the `freeze_graph.sh` to generate the `.pb` file used as imput of the quantization tool. This file's content is now displayed.
 
@@ -449,7 +448,7 @@ python inception_v1_eval.py \
 
 > NOTE: the val.txt with the image names and labels can be downloaded from the link indicated in section [Network Deployment of DNNDK host examples](#network-deployment-of-dnndk-host-examples)
 
-Evalutaion should be run with the 1000 batches, but we don't have that many images. The results with 10 batches are the following.
+Evaluation should be run with the 1000 batches, but we don't have that many images. The results with 10 batches are the following.
 
 ```
 Use tf.gfile.GFile.
@@ -460,7 +459,7 @@ Accuracy: Top1: 0.6320000052452087, Top5: 0.8519999921321869
 
 #### Prepare floating point frozen model and dataset for inceptionv1 example
 
-The image pre-processing is not included in the `.pb` output of the frozen graph. The application is going to need this pre-processing, therefore it is included in the `inception_v1_input_fn.py` python script. This script crops the images to a `224x224` size and performs mean_substraction, but the user can define any preprocesing sequence they need.
+The image pre-processing is not included in the `.pb` output of the frozen graph. The application is going to need this pre-processing, therefore it is included in the `inception_v1_input_fn.py` python script. This script crops the images to a `224x224` size and performs mean_substraction, but the user can define any pre-procesing sequence they need.
 
 ```python
 from inception_v1_preprocessing import *
@@ -771,4 +770,4 @@ InceptionV1_Logits_Conv2d_0c_1x1_Conv2D(0) : 1*1*1001
 
 The compilation process outputs two kernels, one to deploy in the DPU, `inception_v1_0.elf`, and another one to implement in the CPU with the DNNDK APIs. The compilation tool `DNNC` also outputs a graph that ilustrates how to interconnect the kernels.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/inception_v1_kernel_graph.jpg)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/inception_v1_kernel_graph.jpg)
