@@ -34,7 +34,7 @@ Table of Contents
 Download a pretrained model
 ---------------------------
 
-To download a pre-trained model you can use the [model zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/1387830ef9b846255245c1dc063e7c86ac71498e). This repository contains stat of the art convolutional neural networks for some of the most popular frameworks. These include Caffe and TensorFlow. The donwloaded archives contain the files with the models themselves and a README file with information on the rest of folders the archive includes. The most important is the last section, where the image pre-processing the networks were trained with is described.
+To download a pre-trained model you can use the [model zoo repository](https://github.com/Xilinx/AI-Model-Zoo/tree/1387830ef9b846255245c1dc063e7c86ac71498e). This repository contains stat of the art convolutional neural networks for some of the most popular frameworks. These include Caffe and TensorFlow. The downloaded archives contain the files with the models themselves and a README file with information on the rest of folders the archive includes. The most important is the last section, where the image pre-processing the networks were trained with is described.
 
 --------------------------------------------------------------------------
 
@@ -48,7 +48,7 @@ The execution of all the examples needs a calibration data set of 100 to 1000 im
 
 def main():
 
-    # Open the file for writing and create it if it doewn't exist
+    # Open the file for writing and create it if it doesn't exist
     f = open("imagenet_calib.txt","w+")
 
     # Write the name of the images from 1 to 1000
@@ -77,9 +77,9 @@ if __name__== "__main__":
     main()
 ```
 
-You can copy this text to a `<name_of_the_file>.py` file and create the `imagenet_calib.txt` file by runing the command `python <name_of_the_file>.py` in the terminal.
+You can copy this text to a `<name_of_the_file>.py` file and create the `imagenet_calib.txt` file by running the command `python <name_of_the_file>.py` in the terminal.
 
-To download both the validation data list and training data list for both imagenet datasets, with lists containig the labels, is using the script [here](https://github.com/BVLC/caffe/blob/master/data/ilsvrc12/get_ilsvrc_aux.sh).
+To download both the validation data list and training data list for both Imagenet datasets, with lists containing the labels, is using the script [here](https://github.com/BVLC/caffe/blob/master/data/ilsvrc12/get_ilsvrc_aux.sh).
 
 -------------------------------------------------------------------------
 
@@ -88,7 +88,7 @@ Prepare test dataset for target board
 
 A dataset is needed in order to execute inference in the target board, ZedBoard. For our applications, we create a subset of images obtained from the ImageNet2012 dataset, with a `.txt` file where the names of the images and its labels are contained.
 
-In order to use the subset with ZedBoard, create a new folder named `test_images` and copy 500 images of the ImageNet validation dataset into it, with a list of their names and label. This validation data list can be downloaded as shown in the previous section. The final step is to add another `.txt` file which contains all the classes of the ImageNet dataset. The `words.txt` file at the `<dnndk-v3.1-package_download_directory>/common/image500_640_480/` directory contains the names of all this clases.
+In order to use the subset with ZedBoard, create a new folder named `test_images` and copy 500 images of the ImageNet validation dataset into it, with a list of their names and label. This validation data list can be downloaded as shown in the previous section. The final step is to add another `.txt` file which contains all the classes of the ImageNet dataset. The `words.txt` file at the `<dnndk-v3.1-package_download_directory>/common/image500_640_480/` directory contains the names of all this classes.
 
 To copy the subset into ZedBoard, introduce the following command:
 
@@ -101,18 +101,18 @@ sudo scp -r ./test_images root@192.168.0.21:~/xilinx-dnndk-v3.1/ZedBoard/
 Network Compression
 -------------------
 
-Network compression consists in down sizing a DNN model in order to reduce the memory usage needed by the target device when executing inference. The main compression techniques are pruning and quantization, and to execute this techniques it is necessary to use the `DECENT` conda environment that was created in the [Setting up the host](software-installation#setting-up-the-host) sub-section of the [Software Installation](software-installation) page. In any case, previous to the execution of these techniques, it is necessary to prepare the model.
+Network compression consists in down sizing a DNN model in order to reduce the memory usage needed by the target device when executing inference. The main compression techniques are pruning and quantization, and to execute this techniques it is necessary to use the `DECENT` Conda environment that was created in the [Setting up the host](software-installation#setting-up-the-host) sub-section of the [Software Installation](software-installation) page. In any case, previous to the execution of these techniques, it is necessary to prepare the model.
 
 The `DECENT_Q` environment needs to create a series of files to be able to properly execute pruning and quantization. This files would be the `frozen_graph.pb`, the `calibration dataset` and the `Input_fn`.
 
 > NOTE: The pruning tool is not mentioned in this guide as it has a license requirement we had no access to
 
-In the remaining of the subsection, the workflow for compression of Caffe and TensorFlow models is explained separetly.
+In the remaining of the subsection, the workflow for compression of Caffe and TensorFlow models is explained separately.
 
 
 ### Caffe workflow
 
-The compression workflow for a Caffe model requires less steps than TensorFlow. When using this framework, there is two steps to be made, creating a file that performs the calibration images' preprocesing, and quantize the model to 8-bit fixed points so that the DPU can execute the kernel of the model.
+The compression workflow for a Caffe model requires less steps than TensorFlow. When using this framework, there is two steps to be made, creating a file that performs the calibration images' pre-processing, and quantize the model to 8-bit fixed points so that the DPU can execute the kernel of the model.
 
 #### Calibration Images Directory
 
@@ -131,7 +131,7 @@ image_data_param {
 ...
 ```
 
-Calibration is commonly performed with 100 to 1000 images. These images aren't preprocessed all together though. Usually, at the quantization step you can select the number of iterations of calibration. This indicates how many iterations of the calibration sequence are done. In the previous field, as there is the indication to use a batch_size of 10 images, the total calibration images used will be the product of the total calibration iterations indicated and this batch size.
+Calibration is commonly performed with 100 to 1000 images. These images aren't pre-processed all together though. Usually, at the quantization step you can select the number of iterations of calibration. This indicates how many iterations of the calibration sequence are done. In the previous field, as there is the indication to use a batch_size of 10 images, the total calibration images used will be the product of the total calibration iterations indicated and this batch size.
 
 #### Caffe Quantization
 
@@ -175,15 +175,15 @@ These two are the only mandatory fields to be included when calling the decent t
 - `output_dir`: used to specify the directory where the quantization tool saves its output model.
 - `weights_bit`: field indicates the bit width for weight and bias. Default is 8.
 - `data_bit` field indicates the bit width for quantized activation. Default is also 8.
-- The `method` field can be set to 0 ro 1, indicating the method of quantization. Zero stands for non-overflow method, to make sure no values are saturated during quantization, but it might get worse results in the case of outliers. One stands for min-diffs method, allowing saturation to get lower quantization difference and higher tolerance to outliers. Usually ends up with narrower ranges than non-overflow.
-- `calib_iter`: indicates how many times the calibration function is executed. If the batch size in the quantization tool is set to unknown, being this value specified in the `input_fn` script, for each iteration performed, the calibration fuction will preprocess as many images as the batch size indicates. The total of images calibration is done with would therefore be the product between `calib_iter` and `calib_batch_size`.
+- The `method` field can be set to 0 to 1, indicating the method of quantization. Zero stands for non-overflow method, to make sure no values are saturated during quantization, but it might get worse results in the case of outliers. One stands for min-diffs method, allowing saturation to get lower quantization difference and higher tolerance to outliers. Usually ends up with narrower ranges than non-overflow.
+- `calib_iter`: indicates how many times the calibration function is executed. If the batch size in the quantization tool is set to unknown, being this value specified in the `input_fn` script, for each iteration performed, the calibration function will pre-process as many images as the batch size indicates. The total of images calibration is done with would therefore be the product between `calib_iter` and `calib_batch_size`.
 - `gpu`is where you can indicate the gpu's id when using the `decent` environment for this device. If you aren't using gpu, you can set this field to `0`.
 
 
 
 #### Output
 
-Once quantization is succesfull, two files are generated in the `output_dir`.
+Once quantization is successful, two files are generated in the `output_dir`.
 
 - `deploy.prototxt`. Quantized model to later use with the compilation tool.
 - `deploy.caffemodel`. Quantized weights of the model.
@@ -201,7 +201,7 @@ A TensorFlow model has a different working flow than a Caffe model. The whole pr
 
 A frozen graph file contains a pre-trained DNN model with all its variables converted to constant values in order to merge the floating point model `.pb` and the exact values of all the parameters of the network `.ckpt` into one single file. This file is created from the `.pb` file given by the pre-trained model, and a set of checkpoint files, `.ckpt`. In order to handle this conversion, TensorFlow provides a `freeze_graph.py` script which is installed with `DECENT_Q`. To use this tool, you can execute the following commands or copy them into a `.sh` file, in order to execute them all together.
 
-> NOTE: If you are using a model of the [AI Model-Zoo]() Xilinx repository, the `.pb` files that are donwloaded have already been frozen. You should therefore skip this step.
+> NOTE: If you are using a model of the [AI Model-Zoo](https://github.com/Xilinx/AI-Model-Zoo) Xilinx repository, the `.pb` files that are donwloaded have already been frozen. You should therefore skip this step.
 
 ```
 $ freeze_graph \
@@ -297,7 +297,7 @@ Once quantization is succesfull, two files are generated in the `output_dir`.
 
 Once quantization is done, an evaluation of the frozen and quantized model can be performed in order to compare the loss in accuracy. This same evaluation could be done in the case of pruning the model. To evaluate the model, we are going to use the python script provided by the DNNDK v3.1 package, in the directory `<dnndk-v3.1-package_download_directory>/host_x86/models/tensorflow/resnet_v1_50`. The name of the file that performs the evaluation is `resnet_v1_50_eval.py`. This file can be used with all the models you want to evaluate, as all the parameters the file requires are entered when executing the file. Several examples to call this script can be found in the [Inference of AI Model DNNs with the DNNDK package](inference-of-ai-model-dnns-with-the-dnndk-package) page of the wiki, in the [TensorFlow DNN models](inference-of-ai-model-dnns-with-the-dnndk-package#tensorflow-dnn-models) section.
 
-This script also uses a function from the `input_fn.py` file, as it needs the images to be preprocessed.
+This script also uses a function from the `input_fn.py` file, as it needs the images to be pre-processed.
 
 
 
@@ -340,6 +340,8 @@ The `HWH` file is located in the following directory, considering that the name 
 cd /<vivado_project_location>/ZedBoard_DPU_2019_2.srcs/sources_1/bd/design_1/hw_handoff/
 ```
 
+**In this wiki we shown how to create a PetaLinux project configured with a Vivado project. This Vivado project we created has its own .hwh. A copy of this file can be found in this [link](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/tree/master/ZedBoard_DNNs/models_DNNs/dcf) in the case that you need it.**
+
 > NOTE: The *desing_1* folder has the name of the block design the DPU was icluded into. If you have several, make sure you select the correct one.
 
 The file is going to have the same name as the block desing the DPU was included into, `design_1.hwh` in this case. With this file, DLet is able to generate the configuration `.dfc` file needed by the compiler to corretly create the DPU kernel. To generate this file, enter the directory you want your `.dfc` file to be writen to, and execute the following commands in the terminal.
@@ -366,9 +368,9 @@ The output should look like this:
 Aborted (core dumped)
 ```
 
-You can rename the `.dcf` for an easier one, such as `custom_zedboard`.
+You can rename the `.dcf` for an easier one, such as `custom_zedboard`. A copy of this `.dcf` file is included [here](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/tree/master/ZedBoard_DNNs/models_DNNs/dcf) for the Vivado project created in the page [FPSoC hardware description project](fpsoc-hardware-description-project).
 
-> NOTE: if the .hwh file is corrupted and the DNNC tool doesn't execute properly due to the .dcf file, you can regenerate this file by going to you Vivado project and generating the output products again. This is done in section [Generate bitstream](#generate-bitstream)
+> NOTE: if the .hwh file is corrupted and the DNNC tool doesn't execute properly due to the .dcf file, you can regenerate this file by going to you Vivado project and generating the output products again. This is done in section [Generate bitstream](fpsoc-hardware-description-project#generate-bitstream)
 
 
 ### Compilation
