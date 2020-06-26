@@ -4,6 +4,8 @@ As a quick reminder, all models in this page are quantized to 8-bit integers, as
 
 The images used within the ZedBoard are a set of 500 images from the ImageNet, what enables us to be able to check in the codes if the predictions of the network are accurate compared with the actual result of the algorithm. A file with these set of test images is created in section [Prepare test dataset for target board](dnndk-v3.1-package-workflow#prepare-test-dataset-for-target-board) in the [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow) page.
 
+The file `.dcf` file is needed for the compilation of the applications. There is a copy of this file [here](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/tree/master/ZedBoard_DNNs/models_DNNs/dcf), compatible with the PetaLinux project created in this wiki. If this file was to be corrupted, there is a copy of the `.hwh` file needed to create the `.dcf` with the DLet tool [here](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/tree/master/ZedBoard_DNNs/hardware_description_file-Vivado).
+
 Table of Contents
 -----------------
 - [Caffe DNN models](#caffe-dnn-models)
@@ -65,7 +67,7 @@ The quantization has not been performed as the DECENT tool generates an error wi
 
 #### Compilation of cf_Inceptionv1
 
-The compilation process is performed with the DNNC tool, for which we create the [dnnc_ZedBoard.sh](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_inceptionv1/dnnc_ZedBoard.sh) script.
+The compilation process is performed with the DNNC tool, for which we create the [dnnc_ZedBoard.sh](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/blob/master/ZedBoard_DNNs/models_DNNs/Caffe/cf_inceptionv1/dnnc_ZedBoard.sh) script.
 
 When creating a ZedBoard application it is important to make sure the CPU Arch selected is `arm32`, otherwise the DPU model won't work. It is also important to specify where is your board `.dcf` file located. If you are using the Petalinux Xilinx image for ZedBoard, that can be downloaded [here](https://www.xilinx.com/products/design-tools/ai-inference/ai-developer-hub.html#edge), you'll find this file in the `<dnndk_package_v3.1_directory>/host_x86/dcf/ZedBoard.dcf`. If you are using the custom project created in this guide, you can generate the `.dcf` file with the `DLet` tool as explained in section [DLet](dnndk-v3.1-package-workflow#dlet), in the page [DNNDK v3.1 package workflow](dnndk-v3.1-package-workflow).
 
