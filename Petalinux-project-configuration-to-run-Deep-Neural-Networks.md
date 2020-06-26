@@ -55,9 +55,7 @@ The DPU folder that is found in this directory contains the DPU driver source. W
 $ cp dpu /home/arroas/PetaLinux_Projects/ZedBoard_DNN_2019.2/project-spec/meta-user/recipes-modules/
 ```
 
-Once the DPU driver is in the project directory, there is several more steps to be made. The DPU kernel driver requires that the “version magic” match the kernel that we are building in
-the petalinux project. This is accomplished by modifying the LINUX_VERSION_EXTENSION of
-the kernel.
+Once the DPU driver is in the project directory, there is several more steps to be made. The DPU kernel driver requires that the “version magic” match the kernel that we are building in the petalinux project. This is accomplished by modifying the LINUX_VERSION_EXTENSION of the kernel.
 
 - In the PetaLinux project directory, open he following file.
 
@@ -82,9 +80,9 @@ In addition to loading the DPU kernel driver, it is also needed to define the de
 According to the [DPU for Convolutional Neural Network v3.0, DPU IP Product Guide, page 41](https://japan.xilinx.com/support/documentation/ip_documentation/dpu/v3_0/pg338-dpu.pdf), the DPU device needs to be configured correctly under the PetaLinux device tree so that the DPU driver can work properly. Create a new node for the DPU, in a new file called `dpu.dtsi`, and place it as the child node of “amba”, in the directory `<plnx_proj_directory>/project-spec/meta-user/recipes-bsp/device-tree/files/`.
 The parameters to the DPU and Softmax node are listed and described in the following table, which is *table 15* of the DPU product guide.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DeviceTreeConfig_Table1.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DeviceTreeConfig_Table1.png)
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DeviceTreeConfig_Table2.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DeviceTreeConfig_Table2.png)
 
 The following node configuration stands for the DPU usage in the ZedBoard, with a Z-7020 chip. Below the example, there is the justification for each of the selected parameters.
 
@@ -167,11 +165,11 @@ $ petalinux-config -c rootfs
 
 > modules > dpu
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DriverRootFS1.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DriverRootFS1.png)
 
 To add the module press the "y" key and select the `<save>` option. Now exit the configuration screen.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DriverRootFS2.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DriverRootFS2.png)
 
 
 - Now, execute the following commands. The first line builds the kernel, and the second one builds the module command.
@@ -220,7 +218,7 @@ In the config manager, add the autostart and dnndk packages as once done for the
 
 ### Driver and packages combined installation
 
-If there is more than one driver or aditional package that you want to include to the PetaLinux configuration, this method is the most comfortable one. The idea would be to use a script where you can add all the drivers and packages not included in the rootfs of PetaLinux so that you don't have to compile them individually. If you just want to work with the DNNDK v3.1 package, it is recommended to skip this section. If you need to install libraries such as `apt` or `dnndk`, a solution is exposed here.
+If there is more than one driver or additional package that you want to include to the PetaLinux configuration, this method is the most comfortable one. The idea would be to use a script where you can add all the drivers and packages not included in the rootfs of PetaLinux so that you don't have to compile them individually. If you just want to work with the DNNDK v3.1 package, it is recommended to skip this section. If you need to install libraries such as `apt` or `dnndk`, a solution is exposed here.
 
 The best example can be found in the DPU-TRD `.bsp` file that can be found in the [Vitis-AI repository](https://github.com/Xilinx/Vitis-AI/tree/master/DPU-TRD/prj/Vivado/dpu_petalinux_bsp). The file can be downloaded in a similar way to the `.bsp` file untar done in section [DPU drivers](#dpu-drivers). This file is a pre-configured PetaLinux project for ZCU102 where Xilinx has done all the necessary configuration in order to perform inference with this a board using Vitis-AI instead of the DNNDK v3.1 package. Visis-AI is not compatible with Zynq-7000 family chips at the writing of this guide, but in this DPU-TRD there is a good way of adding several libraries that could result to be really useful.
 
@@ -291,7 +289,7 @@ RDEPENDS_${PN} = "${XLNX_AI_PACKAGES}"
 
 In the libs tab we can find the libraries that the target could need when running inference. The utils tab includes several command libraries which can be useful. The one used to install `.deb` packages would be `dpkg`. There is also others such as `apt`, which is the linux installation manager.
 
-In the packages tab, the DPU is included. Therefore, this script can be copied, avoiding having to create one from scrach. Go to your `/<petalinux_proj_directory>/project-spec/meta-user/` and create the directory `/recipes-core/packagegroups/`, copying the file `packagegroup-petalinux-xlnx-ai.bb` to it. You can now include or remove the packages that you want. The script you could end up with would look as follows.
+In the packages tab, the DPU is included. Therefore, this script can be copied, avoiding having to create one from scratch. Go to your `/<petalinux_proj_directory>/project-spec/meta-user/` and create the directory `/recipes-core/packagegroups/`, copying the file `packagegroup-petalinux-xlnx-ai.bb` to it. You can now include or remove the packages that you want. The script you could end up with would look as follows.
 
 ```
 DESCRIPTION = "Xlnx AI Packages"
@@ -365,13 +363,13 @@ $ petalinux-config -c rootfs
 
 > user packages > packagegroup-petalinux-xlnx-ai
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DriverRootFS3.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DriverRootFS3.png)
 
 To add the module press the "y" key and select the `<save>` option. Now exit the configuration screen.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DriverRootFS4.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DriverRootFS4.png)
 
-- To compile and install the modules to the target file system copy on the host, execute the following lines in the petalinux project directory. The first line builds the kernel, and the second one builds the modules command.
+- To compile and install the modules to the target file system copy on the host, execute the following lines in the PetaLinux project directory. The first line builds the kernel, and the second one builds the modules command.
 
 ```
 $ petalinux-build -c kernel
@@ -425,27 +423,27 @@ $ petalinux-config -c rootfs
 
 > Filesystem > base > tar > tar
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DriverRootFS5.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DriverRootFS5.png)
 
 - Press `enter`.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DriverRootFS6.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DriverRootFS6.png)
 
 - Press `enter`.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DriverRootFS.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DriverRootFS.png)
 
 - Press `enter`.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DriverRootFS8.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DriverRootFS8.png)
 
 - To add the module press the "y" key and select the `<save>` option. Now exit the configuration screen.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_DriverRootFS9.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DriverRootFS9.png)
 
 The rest of the libraries would be added in an analog manner.
 
-It is important to add all the opencv libraries under `>> file system >> libs >> opencv`, as the compilation of them generates a file `opencv.pc` in the RootFS file system at `<rootfs_partition>/usr/lib/pkgconfig/` that is necessary to compile the DNN applications when using the DNNDK. It is also important to add the `packagegroup-petalinux-pyton-modules`, as they enable executing the `pip` command, which is neccesary to install some python dependencies later on. The `packagegroup-core-buildessential` is fundamental to execute the `make` command when compiling applications in the ZedBoard. It is also recommended to add the `tar` package just in case it is necessary to untar some files and the `vim` text editor, as a console editor can be very helpful when debuging your applications with ZedBoard. Here is a [link](https://www.radford.edu/~mhtay/CPSC120/VIM_Editor_Commands.htm) to a `vim` command tutorial.
+It is important to add all the opencv libraries under `>> file system >> libs >> opencv`, as the compilation of them generates a file `opencv.pc` in the RootFS file system at `<rootfs_partition>/usr/lib/pkgconfig/` that is necessary to compile the DNN applications when using the DNNDK. It is also important to add the `packagegroup-petalinux-pyton-modules`, as they enable executing the `pip` command, which is necessary to install some python dependencies later on. The `packagegroup-core-buildessential` is fundamental to execute the `make` command when compiling applications in the ZedBoard. It is also recommended to add the `tar` package just in case it is necessary to untar some files and the `vim` text editor, as a console editor can be very helpful when debugging your applications with ZedBoard. Here is a [link](https://www.radford.edu/~mhtay/CPSC120/VIM_Editor_Commands.htm) to a `vim` command tutorial.
 
 - Re-build the project.
 
@@ -499,4 +497,4 @@ Once you have created a PetaLinux configuration, the easiest way to reproduce it
 petalinux-package --bsp -p /home/arroas/PetaLinux_Projects/ZedBoard_DNN_DPUv3.0/ --output ZedBoard_DNNs_DPUv3_0.bsp
 ```
 
-In order to create a new project with the same configuration as the one in your `.bsp` file, go to through this [README](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/petalinux_bsp_file/README.md) file.
+In order to create a new project with the same configuration as the one in your `.bsp` file, go to through this [README](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/blob/master/ZedBoard_DNNs/petalinux_bsp_file/README.md) file.
