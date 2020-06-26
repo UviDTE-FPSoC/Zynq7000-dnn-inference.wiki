@@ -324,8 +324,11 @@ The `/images/linux/` is in the directory created by the command `petalinux-creat
 
 
 #### Create the SD card partitions
-First of all, we have to create two partitions in the SD card. In order to do this, we have used the utility `fdisk`. It is highly recommended to use `GParted` though , specially if you are using a Linux machine, as it simplifies and speeds up the task.
- First of all we are going to see a list of all the disks in the device with the following comand.
+First of all, we have to create two partitions in the SD card. In order to do this, you can use the utility `fdisk` or `GParted`. It is highly recommended to use `GParted` though , specially if you are using a Linux machine, as it simplifies and speeds up the task.
+
+**1. Procedure with fdisk**
+
+First of all we are going to see a list of all the disks in the device with the following command.
 
  `sudo fdisk -l`
 
@@ -386,6 +389,35 @@ sudo e2label /dev/sdc2 RootFS
 ```
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-examples/master/SD-operating-system/PetaLinux/2019.2/GuideImages/SD%20card%20setup%209.png)
+
+**2. Procedure with GParted**
+
+Enter the SD card in the SD card reader of your computar and open up GParted. If the SD is empty, you should see that all its space is unallocated, as shown the image below.
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/Gparted1.png)
+
+If this is not the case, right click each of the partitions and delete them. Before doing this, create a security copy of the old contents of the SD card, as you will lose them otherwise.
+
+Now, right click on top of the unallocated partition, and click `New`. You have to configure the BOOT partition as shown in the following picture.
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/Gparted2.png)
+
+Repeat the operation and create the RootFS partition.
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/Gparted3.png)
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/Gparted4.png)
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/Gparted5.png)
+
+Click over the `tic` symbol, which will create the partitions after popping up the following warning message.
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/Gparted6.png)
+
+The final result is indicated in the next image. It is not necessary to leave the 400 MB of unallocated space if you don't want to.
+
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/Gparted7.png)
+
 
 
 
