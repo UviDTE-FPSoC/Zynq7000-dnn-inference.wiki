@@ -291,7 +291,7 @@ After executing the command, the following window is opened, and we have to sele
 
 ![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-examples/master/SD-operating-system/PetaLinux/2019.2/GuideImages/PetaLinux%20configuration%201.png)
 
-After pressing the enter key, the configuration might take several minutes.
+After pressing the enter key, press the `esc` key until the project starts to configurate.
 
 
 
@@ -395,7 +395,7 @@ The files that we now have to save on each partition are specified in [Petalinux
 In order to boot PetaLinux with the SD card, we need to make a couple of changes to the configuration. Get into the PetaLinux project directory, and insert the following comands.
 
 ```
-cd /home/fcarp/Desktop/TFM/PetaLinuxProjects/avnet-digilent-zedboard-2019.2/
+cd /home/arroas/PetaLinux_Projects/ZedBoard_DNNs_DPUv3_0/
 
 petalinux-config
 ```
@@ -425,11 +425,11 @@ tar xvf rootfs.tar.gz
 The final steps are to copy several files into the partitions previously created. Enter the directory of your PetaLinux project with the terminal. Once in the directory, copy to the BOOT partition the BOOT.bin file and the image.ub file. This second file contains the device tree and the kernel image files.
 
 ```
-cp images/linux/BOOT.BIN /media/fcarp/BOOT/
+cp images/linux/BOOT.BIN /media/arroas/BOOT/
 
-cp images/linux/image.ub /media/fcarp/BOOT/
+cp images/linux/image.ub /media/arroas/BOOT/
 
-cp images/linux/boot.scr /media/fcarp/BOOT/
+cp images/linux/boot.scr /media/arroas/BOOT/
 ```
 
 Copy the rootfs.tar.gz file to the RootFS partition, and extract the file system.bit.
@@ -437,7 +437,7 @@ Copy the rootfs.tar.gz file to the RootFS partition, and extract the file system
 ```
 cd images/linux
 
-sudo tar xvf rootfs.tar.gz -C /media/fcarp/RootFS
+sudo tar xvf rootfs.tar.gz -C /media/arroas/RootFS
 
 ```
 
@@ -446,12 +446,12 @@ Once all the files have been copied to you board, execute the `sync` command and
 ```
 $ sync
 
-$ sudo umount -l /media/fcarp/BOOT/
+$ sudo umount -l /media/arroas/BOOT/
 
-$ sudo umount -l /media/fcarp/RootFS/
+$ sudo umount -l /media/arroas/RootFS/
 ```
 
-> NOTE: The previous commands copy this files to the previously created partitions, which are accesible from the /media/fcarp/ directory in our case. This directory can change on other devices.
+> NOTE: The previous commands copy this files to the previously created partitions, which are accessible from the /media/fcarp/ directory in our case. This directory can change on other devices.
 
 
 
@@ -475,7 +475,7 @@ Before powering on the board, set up the SD boot mode with the MIO Zedboard bank
 The configuration of an IP address to directly connect to the board to your computer is really easy. First of all, you need to connect to the board through an UART connection, as explained [here](#uart-connection). Once you've entered the username and pasword, with the following command you will setup an IP in your board for the eth0 interface.
 
 ```
-ifconfig eth0 192.168.0.1 netmask 255.255.255.0
+ifconfig eth0 192.168.0.21 netmask 255.255.255.0
 ```
 
 In the case you don't want to always have to type in this command, you can create a *.sh* file with the previous command typed in it. After this you would only have to copy this file to the board using an IP connection as shown [here](#copy-a-file-to-the-board-with-ssh). Note while the *.sh* is not in the board you have to manually set up the IP, as shown before.
@@ -563,7 +563,7 @@ ping 192.168.0.1
 If the connection works, the last step would be to create the SSH connection. You can use `PuTTy` or other software. We are directly going to create the connection through the terminal typing in the following.
 
 ```
-ssh root@192.168.0.1
+ssh root@192.168.0.21
 ```
 
 After this, you will get asked the username, which is `root` and the password, which is the same.
@@ -573,7 +573,7 @@ After this, you will get asked the username, which is `root` and the password, w
 #### Copy a file to the board with SSH
 
 Previously, you have to create an SSH connection as shown [here](#ssh-connection).
-Now, open a new terminal and introduce the follwing command changing the file directory you want to copy for yours and introducing the IP of your board.
+Now, open a new terminal and introduce the following command changing the file directory you want to copy for yours and introducing the IP of your board.
 
 ```
 scp -r <file_directory>/file.* root@<your_board_IP>
