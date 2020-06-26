@@ -370,7 +370,7 @@ Aborted (core dumped)
 
 You can rename the `.dcf` for an easier one, such as `custom_zedboard`. A copy of this `.dcf` file is included [here](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/tree/master/ZedBoard_DNNs/models_DNNs/dcf) for the Vivado project created in the page [FPSoC hardware description project](fpsoc-hardware-description-project).
 
-> NOTE: if the .hwh file is corrupted and the DNNC tool doesn't execute properly due to the .dcf file, you can regenerate this file by going to you Vivado project and generating the output products again. This is done in section [Generate bitstream](fpsoc-hardware-description-project#generate-bitstream)
+> NOTE: if the .hwh file is corrupted and the DNNC tool doesn't execute properly due to the .dcf file, you can regenerate this file by going to you Vivado project and generating the output products again. This is done in section [Generate the bitstream](fpsoc-hardware-description-project#generate-the-bitstream)
 
 
 ### Compilation
