@@ -168,24 +168,24 @@ The channel augmentation (increases the efficiency of the DPU when the data inpu
 
 Next figure displays a summary of the features implemented in this project for the DPU IP block.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_Configuration3.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_Configuration3.png)
 
 
 ### Clock Wizard
 
 The [clock wizard](https://china.xilinx.com/support/documentation/ip_documentation/clk_wiz/v6_0/pg065-clk-wiz.pdf) helps creating the circuit for the DPU clock frequencies needed in the design.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/ClockWizard_1.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/ClockWizard_1.png)
 
-The established DPU configuration works with three diferent clock rates.
+The established DPU configuration works with three different clock rates.
 
 - **Register Clock**: this clock is used to for the DPU register configuration before a DPU task is executed. Its rate can usually be lower than that of the other clocks. Xilinx recommends to set it to 100 MHz.
 
 - **Data Controller Clock**: with this clock it is possible to control the data transfer between a external memory and the DPU. This is the clock used to send the input data of the DNN that is being executed to the DPU, as well as retrieving the DNN's last layer execution results from the DPU. Depending on the target device the DPU is deployed on, this frequency rate can be different. ZCU102 board can work with a rate up to 325 MHz at least, while a optimal frequency for ZedBoard is 90 MHz.
 
-- **Computational clock**: rate at which the DSP blocks are controlled in order to execute the DNN layers of the models. This rate has to be twice as high as the data controller one, due to the use of the DDR technique in the DPU. Its frequecy is therefore established to 180 MHz.
+- **Computational clock**: rate at which the DSP blocks are controlled in order to execute the DNN layers of the models. This rate has to be twice as high as the data controller one, due to the use of the DDR technique in the DPU. Its frequency is therefore established to 180 MHz.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/ClockWizard_2.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/ClockWizard_2.png)
 
 The 100 MHz clock is generated with a PL fabric clock, and the others using a clock wizard with these clock as input.
 
@@ -201,9 +201,9 @@ Each clock rate generated for the DPU needs its own reset, which must be synchro
 
 The [AXI Interconnect IP block](https://japan.xilinx.com/support/documentation/ip_documentation/axi_interconnect/v2_1/pg059-axi-interconnect.pdf) core allows any mixture of AXI master and slave devices to be connected to it. The DPU IP can be connected to the processing system (PS) with an AXI Interconnection IP as long as the DPU can correctly access the DDR memory space. Generally, when data is transferred through an  Interconnect IP, the data transaction delay will increase, reducing DPU execution time performance. Xilinx recommends that each master interface in the DPU is connected to the PS through a direct connection rather than through an AXI Interconnect IP when the AXI slave ports of the PS are enough. When the AXI slave ports of the PS are insufficient for the DPU, an AXI interconnect for connection is unavoidable.
 
-In this case, we have chosen perform the connections using the AXI Interconnect IP, as it is the most commonly used in related works to better handle clock reset activations during data or instruction transfers. In future work it will be considered getting rid of this blocks to see if it has a significant improvement in the execution results of DNNs.
+In this case, we have chosen perform the connections using the AXI Interconnect IP, as it is the most commonly used in related works to better handle clock reset activation during data or instruction transfers. In future work it will be considered getting rid of this blocks to see if it has a significant improvement in the execution results of DNNs.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/AXI_interconnect_blocks.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/AXI_interconnect_blocks.png)
 
 
 
@@ -211,20 +211,18 @@ In this case, we have chosen perform the connections using the AXI Interconnect 
 
 The final block design interconnections is shown in the next figure.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/DPUScheme.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPUScheme.png)
 
 We now mention the connections that have to be taken care the most:
 
 - The DPU AXI slave is connected to the General Purpose interface of the processor through a AXI interconnect block
-- DPU data and instruction buses are conected to the High Performance procesor AXI interfaces throgh three AXI interconnect blocks.
+- DPU data and instruction buses are connected to the High Performance processor AXI interfaces through three AXI interconnect blocks.
 - The High Performance bus clock rate of the DPU has to be 90 MHz, the same as the one used for the controller data clock for the DPU
-- All the blocks that have any of the clock rates as input should have their reset as inut as well, but for the Zynq processor.
-
-![alt text](include axi interconect pictures to better understand its connections)
+- All the blocks that have any of the clock rates as input should have their reset as input as well, but for the Zynq processor.
 
 The total board resources used by this implementation can be checked in the next figure.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/ZedBoardResourceUtilization.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/ZedBoardResourceUtilization.png)
 
 Where:
 - `LUT`: look-up tables
@@ -243,18 +241,18 @@ Once all the blocks have been imported and interconnected in the design block, i
 
 Click on the `Address Editor` window in the project manager, and select auto-assign addresses, which is the option that is right under the `Address Editor` name.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/AddressAsignment.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/AddressAsignment.png)
 
-When the addresses have been asigned, it is important to take note of several information in order to, later on, configure the DPU drivers for the DPU. Therefore, check the following data in the Vivado Project:
+When the addresses have been assigned, it is important to take note of several information in order to, later on, configure the DPU drivers for the DPU. Therefore, check the following data in the Vivado Project:
 
 - **DPU Base Address**: The DPU base address can be checked out in the address editor. In this case, the offset address of the DPU is `0x4000_0000`, and the high address is `0x40FF_FFFF `.
-- **IRQ number**: This number is needed for the Linux device tree description. In order to obtain it, it is necessary to obtain the `GIC IRQ` number and substract 32 from it. The number can be checked in the following image.
+- **IRQ number**: This number is needed for the Linux device tree description. In order to obtain it, it is necessary to obtain the `GIC IRQ` number and subtract 32 from it. The number can be checked in the following image.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/GIC_IIRQ.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/GIC_IIRQ.png)
 
 In this image we see that `[91:84]` and `[68:61]` correspond to each of the 16 interrupt signals that can be attached to the PS. Therefore, as there is only one interrupt signal for the one core of the DPU, the corresponding signal would be `IRQ_F2P[0]`. It's GIC IRQ# would therefore be 61. This can be checked out in table 7-4 of the [UG585 Zynq-7000 SoC Technical Reference Manual, page 231](https://www.xilinx.com/support/documentation/user_guides/ug585-Zynq-7000-TRM.pdf), which is shown in at the top of the following image. A copy of the document has been uploaded to this repository.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/GIC_IRQ_Zynq7000_Manual.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/GIC_IRQ_Zynq7000_Manual.png)
 
 The number the DPU interrupt is connected to would be `IRQ_F2P[0]`, which corresponds to `61 - 32 = 29`. This is the number that is needed for the Linux device tree description.
 
@@ -267,7 +265,7 @@ First of all, it is necessary to validate the IP design.
 
 - Right click on the `Block Design` workspace and select the option `Validate Project`.
 
-If you are using the keyboard layout `es_ES.ud8`, you might get the following error printd in the console.
+If you are using the keyboard layout `es_ES.ud8`, you might get the following error printed in the console.
 
 > Tcl error in validate procedure while setting value '250.000' on parameter 'CLKOUT1_REQUESTED_OUT_FREQ'. unexpected "," outside function argument list
 in expression "1000.000 / 2,155".
@@ -313,21 +311,21 @@ END LC_NUMERIC
 ....
 ```
 
-Finally, actuallize the modification in the system by executing this command in the terminal.
+Finally, actualize the modification in the system by executing this command in the terminal.
 
 ```
 sudo dpkg-reconfigure locales
 ```
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/ConfiguringLocales.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/ConfiguringLocales.png)
 
 - Press `enter`.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/ConfiguringLocales2.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/ConfiguringLocales2.png)
 
 - Press `enter`.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/ConfiguringLocales3.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/ConfiguringLocales3.png)
 
 - Press `enter`.
 
@@ -336,27 +334,25 @@ Now we have to create the HDL wrapper.
 - Click the sources tab under the project manager.
 - Select the `Hierarchy` tab at the bottom.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/HDL_Wrapper.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/HDL_Wrapper.png)
 
 - Under the design sources, right click `desing_1`, and select the `Create HDL wrapper` option.
 
 The result of this operation should leave you with a top wrapper with the following name.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/HDL_Wrapper_2.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/HDL_Wrapper_2.png)
 
-The next step would be to right click `design_1_i`, and select the `Generate output products` option. A windown will pop-up where the values shown in the following image should be selected.
+The next step would be to right click `design_1_i`, and select the `Generate output products` option. A window will pop-up where the values shown in the following image should be selected.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/GenerateOutputProducts.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/GenerateOutputProducts.png)
 
-The number of jobs selected will determine the ammount of resources your machine uses to perform this operation. Choose a number as high as possible, making sure the machine will be able to handle it.
+The number of jobs selected will determine the amount of resources your machine uses to perform this operation. Choose a number as high as possible, making sure the machine will be able to handle it.
 
-Finally, click `Generate`. This step builds all required output products for the selected source. For example, constraints do not need to be manually created for the IP processor system. The Vivado
-tools automatically generate the XDC file for the processor sub-system when Generate
-Output Products is selected.
+Finally, click `Generate`. This step builds all required output products for the selected source. For example, constraints do not need to be manually created for the IP processor system. The Vivado tools automatically generate the XDC file for the processor sub-system when Generate Output Products is selected.
 
 In the sources tab, by clicking `IP Sources`, next to `Hierarchy`, the output products generated can be checked.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/GenerateOutputProducts_2.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/GenerateOutputProducts_2.png)
 
 Now, to finish the generation of the bitstream, follow the next steps.
 
@@ -364,7 +360,7 @@ Now, to finish the generation of the bitstream, follow the next steps.
 - Click the `Run Implementation` option.
 - Click the `Generate bitstream` option.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/RunImplementation.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/RunImplementation.png)
 
 Three windows such as this one shall appear when executing the previous three steps.
 
@@ -376,4 +372,4 @@ Once the bitstream has been generated, export the model to a `.xsa` format file.
 
 Make sure the `Include Bitstream` option has been checked.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/ExportHardware_XSA.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/ExportHardware_XSA.png)
