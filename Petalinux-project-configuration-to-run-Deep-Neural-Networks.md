@@ -499,10 +499,4 @@ Once you have created a PetaLinux configuration, the easiest way to reproduce it
 petalinux-package --bsp -p /home/arroas/PetaLinux_Projects/ZedBoard_DNN_DPUv3.0/ --output ZedBoard_DNNs_DPUv3_0.bsp
 ```
 
-In order to create a new project with the same configuration as the one in your `.bsp` file, enter the folder you want to create you project at and enter the following command.
-
-```
-petalinux-create -t project -s /<directory_to_bsp_file>/ZedBoard_DNNs_DPUv3_0.bsp
-```
-
-If you don want to configure the PetaLinux project yourself, a copy of our `.bsp` file is available at the code section of the repository.
+In order to create a new project with the same configuration as the one in your `.bsp` file, go to through this [README](https://github.com/UviDTE-FPSoC/vitis-dnn/blob/master/ZedBoard_DNNs/petalinux_bsp_file/README.md) file.
