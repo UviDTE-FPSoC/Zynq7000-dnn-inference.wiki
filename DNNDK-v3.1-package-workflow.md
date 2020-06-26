@@ -340,7 +340,7 @@ The `HWH` file is located in the following directory, considering that the name 
 cd /<vivado_project_location>/ZedBoard_DPU_2019_2.srcs/sources_1/bd/design_1/hw_handoff/
 ```
 
-**In this wiki we shown how to create a PetaLinux project configured with a Vivado project. This Vivado project we created has its own .hwh. A copy of this file can be found in this [link](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/tree/master/ZedBoard_DNNs/models_DNNs/dcf) in the case that you need it.**
+**In this wiki we shown how to create a PetaLinux project configured with a Vivado project. This Vivado project we created has its own .hwh. A copy of this file can be found in this [link](https://github.com/UviDTE-FPSoC/Zynq7000-dnn-inference/tree/master/ZedBoard_DNNs/hardware_description_file-Vivado) in the case that you need it.**
 
 > NOTE: The *desing_1* folder has the name of the block design the DPU was icluded into. If you have several, make sure you select the correct one.
 
