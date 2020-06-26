@@ -39,7 +39,7 @@ Open the Vivado tool. One easy way to do this in Ubuntu 18.04 LTS would be to op
 - Click next in the `Add Sources` and `Add Constraints` windows.
 - In the `Default Part` window, select the boards option and look for *ZedBoard* in the 'Search' menu, as shown in the image. Once you have selected ZedBoard, click next.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/BoardFile.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/BoardFile.png)
 
 - Once you are in the project summary, click `Finish`.
 
@@ -65,7 +65,7 @@ cp dpu_ip /media/arroas/HDD/MinhasCousas/EEI/Mestrado/2_Curso/TFM/vitis-dnn/ZedB
 
 It is possible to now go into the Vivado project and press the `Tools` scroll-down window. Press on the `Settings` option, which will open a new window.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/AddIPBlock.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/AddIPBlock.png)
 
 In this window, press the `IP >>> Repository` option. You can now press the add `+` option and search for the directory the *dpu_ip* folder was copied to. After this, press the `Select` button.
 
@@ -76,11 +76,11 @@ This action will import the DPU IP block into you IP cathalog, allowing you to i
 Import and Interconnect all necessary IP blocks
 -----------------------------------------------
 
-The implementation of DNN inference into the ZedBoard requires a hardware description that contains not just the DPU IP block. In this section, an IP Block Design will be created, including in it all the necessary IP blocks and interconecting all of them in order to create a hardware description file which will be used to run the DNN inference on ZedBoard.
+The implementation of DNN inference into the ZedBoard requires a hardware description that contains not just the DPU IP block. In this section, an IP Block Design will be created, including in it all the necessary IP blocks and interconnecting all of them in order to create a hardware description file which will be used to run the DNN inference on ZedBoard.
 
 With the Vivado project *ZedBoard_DPU_Config* opened, go to the `Project Manager`, at the left side of the Vivado software window and press `Create Block Design`, under the `IP INTEGRATOR` option. A new window pops up, which allows giving the block a name, *ZedBoard_DPU_HW*, and specifying a directory and source set for the design. This options shall be left as default.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/IPBlockDesign_Default.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/IPBlockDesign_Default.png)
 
 The IP Block Design is now created. In order to import a new block, right click in the diagram window and press the `Add IP` option. This action enables a window where it is possible to type in the name of each of the IP blocks which have to be imported. Include the following ones:
 
@@ -92,29 +92,29 @@ This is the IP block which describes the ZedBoard XC7Z020-1CLG484C Zynq-7000 AP 
 
 First of all, double click the Zynq block that was just imported into the project. Once the `Re-costumize` window pops up, click on the `Presets` option and select the ZedBoard preset. The preset will therefore be applied, which will enable the most common periferics of the ZedBoard such as the UART port.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/ZedBoard_Preset.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/ZedBoard_Preset.png)
 
 The preset sets up several signals that will be needed later on in the DPU configuration, but we will indicate the process of activating them all.
 
 - `FCLK_CLK0`. This signal creates a 100 MHz clock signal needed for the DPU register configuration. This signal is a low frequency signal, as the registers are only configured at the beginning of any DPU task.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/100MHz_PS_Signal.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/100MHz_PS_Signal.png)
 
 - `FCLK_RESET0_N`. Reset signal of the generated FCLK_CLK0 clock signal. It is generated automatically when enabling the previous signal.
 
 - `M_AXI_GP0`. The PS communicates with the Programmable Logic (PL) through the 32-bit General Purpose AXI interface to the DPU in order to control the configuration registers of the IP block.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/M_AXI_GP0.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/M_AXI_GP0.png)
 
 - `M_AXI_GP0_ACLK`. When selecting the M_AXI_GP0 port, the aclk signal is added as default. This signal has to be connected to a clock signal that generates the frequency at which the DPU registers have to be configured. This rate would be the one created by `FCLK_CLK0`.
 
 - `IRQ_F2P[0:0]`. Interrupt input port of the PS which enables the PS to receive the interruptions generated by any core of the DPU.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/Interrupt_PS.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/Interrupt_PS.png)
 
 - `S_AXI_HPx`. It is necessary to add three High Performance AXI interfaces to the processor in order to communicate data and instructions with the DPU. The picture shows how to set up three of the four available ports. The data communicating ports have to be 64 bits, and the instruction port can be 32 bits. Boards with 128-bit support for the AXI interface should use this option as the DPU data ports can work with 64 or 128 bits of width. Once these three ports have been added, two signals for each of the ports are created as well.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/S_AXI_HPx_32_PS.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/master/GuideImages/S_AXI_HPx_32_PS.png)
 
 - `S_AXI_HPx_FIFO_CTRL`. Signal that is not going to be used.
 
@@ -124,21 +124,21 @@ The preset sets up several signals that will be needed later on in the DPU confi
 
 ### Deep Learning Processing Unit
 
-Inference of the DNN on the ZedBoard is going to be executed in the programmable logic of the device through an IP block created by Xilinx, the Deep Learning Processing Unit (DPU) v3.0 [11]. This block is a programmable engine optimized for Convolutional Neural Networks. It includes a scheduler module, a hybrid computing array module (which acts as the convolutional engine), an instruction fetch unit module and a global memory pool module, as shown in the figure. The figure has been retrieved from the Xilinx [DPU IP Product Guide, page 12](https://www.xilinx.com/support/documentation/ip_documentation/dpu/v3_0/pg338-dpu.pdf).
+Inference of the DNN on the ZedBoard is going to be executed in the programmable logic of the device through an IP block created by Xilinx, the Deep Learning Processing Unit (DPU) v3.0. This block is a programmable engine optimized for Convolutional Neural Networks. It includes a scheduler module, a hybrid computing array module (which acts as the convolutional engine), an instruction fetch unit module and a global memory pool module, as shown in the figure. The figure has been retrieved from the Xilinx [DPU IP Product Guide, page 12](https://www.xilinx.com/support/documentation/ip_documentation/dpu/v3_0/pg338-dpu.pdf).
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/DPUhardwareArchitecture.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/DPUhardwareArchitecture.png)
 
 The DPU fetches instructions from the off-chip memory to control the operation of the computing engine, that consists in a deep pipelined design where the deep learning algorithms are executed. This instructions are generated by the DNNC compiler, which is a tool of the DNNDK package that parses the neural network models to an intermediate representation, which is then optimized in order to generate the DPU instructions. On-chip memory is used to buffer input, output and intermediate data such as the weights, biases and activation bits of the models. The processing elements (PE), which conform the structure of the computing engine, integrate multiplier, adder and accumulator IP blocks, as seen in the figure below. The figure has been retrieved from the Xilinx [DPU IP Product Guide, page 13](https://www.xilinx.com/support/documentation/ip_documentation/dpu/v3_0/pg338-dpu.pdf).
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/GuideImages/DPU_DSPusage.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_DSPusage.png)
 
 The DPU block implements the double data rate (DRR) technique, thus the computational clock can have twice the frequency of the data controller clock, speeding up the execution of the neural network layers.
 
-The avility to configure this block enables variations on the amount of resources it demands, such as [digital signal proccesing slices (dSP)](https://www.xilinx.com/support/documentation/user_guides/ug479_7Series_DSP48E1.pdf) or RAM blocks. There is eigth possible types of architectures for the convolution engine, which require more or less resources. Each of them can also implement up to three cores, which can be executed in parallel, improving execution performande. Never the less, the memory bandwidth limit of FPSoC devices might not allow to simultaneously use the cores at their full speed.
-Hence, the flexibility of the device is increased depending on the size of the CNN an application is created for, enabling the sacrifice of execution time performance in favor of flexibility to implement other tasks or viceversa. Each DPU architecture can also implement up to 3 cores, increasing even more the amount of resources it needs, which might be key when accelerating large CNNs.
+The ability to configure this block enables variations on the amount of resources it demands, such as [digital signal processing slices (dSP)](https://www.xilinx.com/support/documentation/user_guides/ug479_7Series_DSP48E1.pdf) or RAM blocks. There is eight possible types of architectures for the convolution engine, which require more or less resources. Each of them can also implement up to three cores, which can be executed in parallel, improving execution performance. Never the less, the memory bandwidth limit of FPSoC devices might not allow to simultaneously use the cores at their full speed.
+Hence, the flexibility of the device is increased depending on the size of the CNN an application is created for, enabling the sacrifice of execution time performance in favor of flexibility to implement other tasks or vice-versa. Each DPU architecture can also implement up to 3 cores, increasing even more the amount of resources it needs, which might be key when accelerating large CNNs.
 The DPU’s layer operation features are:
 
-1. Convolution and deconvolution
+1. Convolution and de-convolution
 2. Depthwise convolution
 3. Max pooling
 4. Average pooling
@@ -152,19 +152,19 @@ The DPU’s layer operation features are:
 12. Batch normalization
 13. Split
 
-All layer operations that arn’t compatible with the DPU IP would have to be executed in the CPU of the FPSoC device, handling the data transfer between DPU and CPU kernels with the DNNDK API libraries. One of the cases this methodology has to be applied is when implementing a Softmax layer with a Xilinx Zynz-7000 family SoC, as the DPU's softmax utility needs to implement a 128-bit bus for data transfer, width not available by any of the AXI ports of the Zynq-7000 devices.
+All layer operations that aren’t compatible with the DPU IP would have to be executed in the CPU of the FPSoC device, handling the data transfer between DPU and CPU kernels with the DNNDK API libraries. One of the cases this methodology has to be applied is when implementing a Softmax layer with a Xilinx Zynz-7000 family SoC, as the DPU's softmax utility needs to implement a 128-bit bus for data transfer, width not available by any of the AXI ports of the Zynq-7000 devices.
 
 Regarding the structure of the DPU IP block, the internal representation its variables is performed with 8-bit signed integers. Therefore, the executed models have to be quantized, which consists in modifying its weights, biases and activation bit width 32-bit floating point to 8-bit fixed point. The task can be performed with the DNNDK package, which includes a quantization tool that can be used to compress the models targeted for the DPU.
 
-This IP block uses a specialized instruction set, for which the DNNDK v3.1 package provides easy to use APIs. The combination the DPU and the DNNDK APIs erases the biggest drawback of using a FPSoC device for inference, the time consumed in creating the programable logic programs, while maintaining the flexibility of the device, as the resources that are not used by the the DPU structure can be destined for any other applications.
+This IP block uses a specialized instruction set, for which the DNNDK v3.1 package provides easy to use APIs. The combination the DPU and the DNNDK APIs erases the biggest drawback of using a FPSoC device for inference, the time consumed in creating the programmable logic programs, while maintaining the flexibility of the device, as the resources that are not used by the the DPU structure can be destined for any other applications.
 
-The configuration applied now to the DPU IP block is targeting using the highest amount of available resources, in order to enable the block to perform as good as posible with high computational demanding DNNs. Therefore, the selected architecture is the B1152, with low RAM and high DSP48 usage, as seen in the next two figures. This architecture's peak operations per clock cycle would be 1152 adn its theoretical performance for the Z7020 is 230 GOPs.
+The configuration applied now to the DPU IP block is targeting using the highest amount of available resources, in order to enable the block to perform as good as possible with high computational demanding DNNs. Therefore, the selected architecture is the B1152, with low RAM and high DSP48 usage, as seen in the next two figures. This architecture's peak operations per clock cycle would be 1152 and its theoretical performance for the Z7020 is 230 GOPs.
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_Configuration1.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_Configuration1.png)
 
-![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/vitis-dnn/master/ZedBoard_DNNs/GuideImages/DPU_Configuration2.png)
+![alt text](https://raw.githubusercontent.com/UviDTE-FPSoC/Zynq7000-dnn-inference/master/GuideImages/DPU_Configuration2.png)
 
-The channel augmentation (increases the efficiency of the DPU when the data input to the DPU doesn't use all the parallel chanels of the block), the depthWiseConv layer and the Average Pool layer are also enabled. The depthWiseConv is very important, as it is the main layer implemented by the mobilenetv1 and mobilenetv2 convolutional neural networks, which we run inference on in the [Inference of AI Model DNNs with the DNNDK package](#inference-of-ai-model-dnns-with-the-dnndk-package) page. Without this layer, both models cannot be executed. The AveragePool layer enables execution of this layer in DPU rather than CPU, with kernels from 3x3 up to 8x8.
+The channel augmentation (increases the efficiency of the DPU when the data input to the DPU doesn't use all the parallel channels of the block), the depthWiseConv layer and the Average Pool layer are also enabled. The depthWiseConv is very important, as it is the main layer implemented by the mobilenetv1 and mobilenetv2 convolutional neural networks, which we run inference on in the [Inference of AI Model DNNs with the DNNDK package](inference-of-ai-model-dnns-with-the-dnndk-package) page. Without this layer, both models cannot be executed. The AveragePool layer enables execution of this layer in DPU rather than CPU, with kernels from 3x3 up to 8x8.
 
 Next figure displays a summary of the features implemented in this project for the DPU IP block.
 
