@@ -2,7 +2,7 @@ This guide is created to walk you through the installation process of all the re
 
 The guide is divided in three main parts, which include the installation of the Vivado SDK and the configuration of a simple PetaLinux project that can be booted from the board with a SD card. It is important to note that the versions for PetaLinux and Vivado SDK should be the same. We will be working with version 2019.2 in this guide. The last part consists on the installation of the DNNDK v3.1 package both in the host machine and the ZedBoard.
 
-**1. Previous to the configuration of the PetaLinux project, in the section below, you have to create a `.xsa` file following the instructions in the [FPSoC hardware description project](fpsoc-hardware-description-project) page. If you don want to build the project by your own, there is a copy of the `.xsa` file you need in this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/hardware_description_file-Vivado).
+**1. Previous to the configuration of the PetaLinux project, in the section below, you have to create a `.xsa` file following the instructions in the [FPSoC hardware description project](fpsoc-hardware-description-project) page. If you don want to build the project by your own, there is a copy of the `.xsa` file you need in this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/hardware_description_file-Vivado)**.
 
 **2. In order to install the DNNDK package in ZedBoard, it is necesary to have completed the section [Petalinux project configuration to run Deep Neural Networks](petalinux-project-configuration-to-run-deep-neural-networks)**.
 
@@ -238,7 +238,7 @@ First of all, make sure the previous configuration setup of PetaLinux has been c
 In order to avoid any kind of future problems, this directory should be created withing your `/home` directory.
 
 ```
-cd /Desktop/TFM/PetaLinuxProjects
+cd /home/arroas/PetaLinux_Projects
 ```
 
 Now, run the following command, indicating the location of the BSP file that was just downloaded and making sure you uncompress this file first.
@@ -258,16 +258,18 @@ If you were to create a fresh project, without using a BSP, you type in the foll
 
 The type should not be changed, the template has to be the adecuate one for your board and finally the name can be chosen by you as well. This command though simply provides a folder structure for the projects. The actual build to use PetaLinux would have to be created by the user.
 
-##### Hardware Configuration
-First of all, it is neccesary to create a hardware configuration, which later you will have to export into a .xsa file. If you are using a BSP, in this guide, the Zedboard BSP, this file is created by default. You can find it in the following directory:
+Once you have created the project, you can change its name, for example to `ZedBoard_DNNs_DPUv3_0`.
 
-> < PetaLinux_project_directory >/project-spec/hw-description/system.xsa
+##### Hardware Configuration
+First of all, it is neccesary to create a hardware configuration, which later you will have to export into a .xsa file. This hardware configuration is created with Vivado, as explained in the [FPSoC hardware descritpion project](fpsoc-hardware-description-project) page. If you don't want to create the whole project, a copy of the needed file has been included into this [link](https://github.com/UviDTE-FPSoC/vitis-dnn/tree/master/ZedBoard_DNNs/hardware_description_file-Vivado).
+
+Download the file and copy it to the following directory, `<petaLinux_project_directory>/project-spec/`
 
 
 In our case, this directory would be:
 
 ```
-/home/fcarp/Desktop/TFM/PetaLinuxProjects/avnet-digilent-zedboard-2019.2/project-spec/hw-description/system.xsa
+/home/arroas/PetaLinux_Projects/ZedBoard_DNNs_DPUv3_0/project-spec/
 ```
 
 
@@ -275,25 +277,14 @@ In our case, this directory would be:
 #### Importing Handware Configuration
 From the PetaLinux project directory, run the following comand, giving the path to the .xsa file.
 
-> petalinux-config --get-hw-description=< path-to-directory-containing-hardware description-file >
+> petalinux-config --get-hw-description=<path-to-directory-containing-hardware description-file>
 
 In our case the directory we open the terminal on and the command are as follows.
 
 ```
-cd home/fcarp/Desktop/TFM/PetaLinuxProjects/avnet-digilent-zedboard-2019.2/
+cd home/arroas/PetaLinux_Projects/ZedBoard_DNNs_DPUv3_0/
 
 petalinux-config --get-hw-description=project-spec/hw-description/
-```
-
-There is a problem though, as when running this command in the PetaLinux Project directory, the terminal is not able to find the 'system.xsa' file. After reviewing the `<directory_PetaLinux_projects_are_saved>/project-spec/hw-description/system.xsa` directory, it turned out that the file had been erased.
-
-In the case this happens to you, we recomend to make a copy of the 'system.xsa' file, and paste it inside the following directory.
-
-> < directory_PetaLinux_projects_are_saved >/project-spec/
-
-If we now run the config command again, the terminal won't release the previous error.
-```
-petalinux-config --get-hw-description=project-spec/
 ```
 
 After executing the command, the following window is opened, and we have to select the 'Subsystem AUTO Hardware Settings'. For additional information of the 'Subsystem AUTO Hardware Settings' checkout [Petalinux Tools Documentation. Reference Guide. Page 99](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2019_2/ug1144-petalinux-tools-reference-guide.pdf).
